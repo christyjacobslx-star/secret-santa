@@ -565,6 +565,10 @@ function daysTo(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return null;const [y,m,
 let howPre=null;
 // "How it works" follows the stage: before the draw = how to join; after = what to do now
 function renderHow(){
+  // after the draw, "What happens now" moves to the bottom, below the delivery board
+  const how=document.querySelector('section.how'),row=document.querySelector('main .row');
+  if(info.drawn){if(row.nextElementSibling!==how)row.after(how);how.style.margin='34px 0 8px'}
+  else{if(how.nextElementSibling!==row)row.before(how);how.style.margin='0 0 28px'}
   const grid=$('#howGrid');if(howPre===null)howPre=grid.innerHTML;
   if(!info.drawn){$('#howH').textContent='How it works';grid.className='how-grid';grid.innerHTML=howPre;return}
   const sd=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})};
