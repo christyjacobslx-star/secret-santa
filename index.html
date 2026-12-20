@@ -31,6 +31,7 @@
 #install button{min-height:44px;border-color:#f6c945;background:#f6c945;color:#1b2433;padding:0 14px}
 #install button.x{background:transparent;border-color:transparent;color:#c8d6ee;padding:0 8px;font-size:20px}
 @media (display-mode:standalone){html{background:#0f2447}body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
+.has-install .dock{bottom:calc(98px + env(safe-area-inset-bottom))}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -278,6 +279,34 @@ select{appearance:auto;font-size:16px}
 .foot{text-align:center;padding:30px 0 90px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 70C160 30 300 40 420 62S700 100 860 60 1180 20 1300 48 1440 70 1440 70V120H0Z' fill='%23eef7ff'/%3E%3Cpath d='M0 92C200 66 380 80 560 96S900 112 1080 88 1360 70 1440 84V120H0Z' fill='%23ffffff'/%3E%3C/svg%3E") bottom/100% 110px no-repeat}
 @media (prefers-color-scheme:dark){.foot{filter:brightness(.92)}}.foot a{color:var(--ink);font-weight:700;background:var(--card);padding:10px 16px;border-radius:99px;text-decoration:none;display:inline-block}
 .sample{font-size:12px;color:var(--mute);font-style:italic}
+#panel,#panel .deliver{scroll-margin-top:24px}
+.hero-acts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px;max-width:600px}
+.hero-acts[hidden],.dock[hidden]{display:none}
+.gbtn{position:relative;display:flex;align-items:center;gap:12px;text-align:left;min-height:88px;padding:16px 16px 14px 18px;border:0;border-radius:18px;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.22),0 14px 28px rgba(0,0,0,.28);transition:transform .15s,box-shadow .15s;animation:jiggle 5s ease-in-out infinite}
+.gbtn.red{background:linear-gradient(180deg,#ef3049,#b00b25)}
+.gbtn.green{background:linear-gradient(180deg,#34a86b,#16603a);animation-delay:2.5s}
+.gbtn::before{content:"";position:absolute;top:0;bottom:0;left:36px;width:14px;background:#f6c945}
+.gbtn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.28) 45%,transparent 60%);background-size:250% 100%;background-position:120% 0;animation:sweep 3.6s ease-in-out infinite;pointer-events:none}
+.gbtn.green::after{animation-delay:1.8s}
+.gbtn .bow{position:absolute;top:-17px;left:19px;width:48px;height:24px;z-index:2}
+.gbtn .bow::before,.gbtn .bow::after{content:"";position:absolute;top:2px;width:24px;height:19px;border:5px solid #f6c945;border-radius:60% 60% 45% 45%;box-sizing:border-box;background:rgba(246,201,69,.25)}
+.gbtn .bow::before{left:0;transform:rotate(-24deg)}.gbtn .bow::after{right:0;transform:rotate(24deg)}
+.gbtn .ico{position:relative;z-index:1;flex:none;width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:27px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.gbtn .tx{position:relative;z-index:1}
+.gbtn .tx b{display:block;font-size:20px;line-height:1.15}
+.gbtn .tx small{display:block;font-size:13.5px;font-weight:700;opacity:.92;margin-top:4px;line-height:1.3}
+.gbtn:hover{transform:translateY(-3px);box-shadow:0 9px 0 rgba(0,0,0,.22),0 18px 30px rgba(0,0,0,.3)}
+.gbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.gbtn:focus-visible,.dock button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes jiggle{0%,84%,100%{rotate:0deg}87%{rotate:-2.2deg}90%{rotate:2.2deg}93%{rotate:-1.2deg}96%{rotate:.6deg}}
+@keyframes sweep{0%,55%{background-position:120% 0}100%{background-position:-120% 0}}
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;display:flex;gap:8px;padding:6px;background:rgba(15,36,71,.94);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateX(-50%);transition:opacity .25s,transform .25s;max-width:calc(100vw - 20px)}
+.dock.off{opacity:0;transform:translate(-50%,24px);pointer-events:none;visibility:hidden}
+.dock button{min-height:50px;border:0;border-radius:999px;padding:0 18px;color:#fff;font-weight:800;font-size:15px;white-space:nowrap}
+.dock .r{background:#d7192f}.dock .g{background:#1d8a52}
+.foot{padding-bottom:84px}
+@media (max-width:560px){.hero-acts{grid-template-columns:1fr;gap:20px}.dock button{padding:0 13px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.gbtn,.gbtn::after{animation:none}.dock{transition:none}}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
@@ -324,6 +353,10 @@ document.addEventListener('DOMContentLoaded',function(){
       <p class="hello" id="hello">Sign up, tell your Secret Santa what you'd love, and get ready for some festive surprises!</p>
       <div class="pills" id="facts"></div>
       <div id="count"></div>
+      <div class="hero-acts" id="heroActs" hidden>
+        <button class="gbtn red" data-q="match"><span class="bow" aria-hidden="true"></span><span class="ico" aria-hidden="true">🎅</span><span class="tx"><b data-l="match">See my match</b><small data-s="match">Unwrap who you're surprising</small></span></button>
+        <button class="gbtn green" data-q="gift"><span class="bow" aria-hidden="true"></span><span class="ico" aria-hidden="true">📦</span><span class="tx"><b data-l="gift">Confirm gift delivery</b><small data-s="gift">Snap a photo, stay secret</small></span></button>
+      </div>
     </div>
     <div class="hero-art"><svg viewBox="0 0 640 350" aria-hidden="true">
     <defs><radialGradient id="moonG"><stop offset="0" stop-color="#fffaf2"/><stop offset=".6" stop-color="#ffeef1" stop-opacity=".95"/><stop offset="1" stop-color="#ffe3e8" stop-opacity="0"/></radialGradient></defs>
@@ -433,6 +466,7 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
 
 </main>
+<div class="dock off" id="dock" hidden aria-label="Quick actions"><button class="r" data-q="match"><span aria-hidden="true">🎅 </span><span data-d="match">My match</span></button><button class="g" data-q="gift"><span aria-hidden="true">📦 </span><span data-d="gift">Deliver gift</span></button></div>
 <div class="foot"><p class="footnote" id="footNote" hidden></p><a href="https://script.google.com/macros/s/AKfycby9DPDzVACG5_-1liO9S2ElpVBHJmQvl__Olov31Vtd5QH97el_2hRzXs-VWrkEcq6yQQ/exec?page=admin">🔒 Organiser login</a></div>
 
 <script>
@@ -464,6 +498,19 @@ const IC={
 let replacing=false,pendingPhoto=null;
 let info=null,session=store.get(),data=null,mode='choose',unwrapped=false,editing=false,justJoined=null;
 const panel=$('#panel');
+// quick buttons at the top (after the draw): straight to "See my match" or "Confirm gift delivery"
+const goPanel=sel=>{const el=(sel&&panel.querySelector(sel))||panel;setTimeout(()=>el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),30)};
+const qMatch=()=>{justJoined=null;editing=false;
+  if(data){render();goPanel()}
+  else if(session){loadMine();goPanel()}
+  else{mode='login';render();goPanel();setTimeout(()=>{const e=$('#lEmail');if(e&&!e.value)e.focus({preventScroll:true})},450)}};
+const qGift=()=>{justJoined=null;editing=false;
+  if(data&&data.match){render();goPanel('.deliver')}
+  else{mode='deliver';pub={pair:null,photo:null,done:null};render();goPanel()}};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=b.dataset.q==='match'?qMatch:qGift);
+// the small floating buttons appear once the big ones in the header have scrolled out of view
+if('IntersectionObserver' in window)new IntersectionObserver(es=>$('#dock').classList.toggle('off',es[0].isIntersecting)).observe($('#heroActs'));
+else $('#dock').classList.remove('off');
 
 function daysTo(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return null;const [y,m,dd]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,dd)-t)/864e5)}
 let howPre=null;
@@ -487,6 +534,13 @@ function renderHow(){
 
 function renderSide(){
   renderHow();
+  $('#heroActs').hidden=$('#dock').hidden=!info.drawn;
+  const mine=!!(data&&data.match),sent=!!(data&&data.delivery);
+  document.querySelectorAll('[data-l=match]').forEach(e=>e.textContent=mine?'My match':'See my match');
+  document.querySelectorAll('[data-l=gift]').forEach(e=>e.textContent=sent?'My delivery ✅':'Confirm gift delivery');
+  $('[data-d=match]').textContent=mine?'My match':'See my match';$('[data-d=gift]').textContent=sent?'My delivery ✅':'Deliver gift';
+  $('[data-s=match]').textContent=mine?'Your giftee and their wish list':'Unwrap who you\'re surprising';
+  $('[data-s=gift]').textContent=sent?'Done! See your photo and note':'Snap a photo, stay secret';
   $('#evName').textContent=info.event||'Office Secret Santa';document.title=info.event||'Office Secret Santa';
   $('#hello').textContent=data?`Hello ${data.profile.name}! ${info.drawn?'Your match is waiting for you below 🎁':''+(info.checking?'You\'re on the list — matches are coming soon!':'You\'re on the list — names haven\'t been drawn yet.')}`:info.drawn?'Matches are out! Buy your gift, place it on the table and confirm your delivery with a photo 🎁':info.checking?'Sign-ups are closed: Santa is checking the matches. They\'ll be out very soon! 🎅':'Sign up, tell your Secret Santa what you\'d love, and get ready for some festive surprises!';
   const f=[[IC.cal,'Gifts exchange before',fmtDate(info.exchangeDate)],[IC.gift,'Budget',info.budget],[IC.clock,'Sign up by',info.drawn?'':info.deadline],[IC.star,'Status',info.drawn?'Names drawn!':info.checking?'Matches being checked':`${info.roster.length} joined so far`]].filter(x=>x[2]);
@@ -703,11 +757,12 @@ async function refreshInfo(){try{info=await run('getPublicInfo')}catch(e){}}
   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   var box=document.getElementById('install'),btn=document.getElementById('installBtn'),txt=document.getElementById('installTxt'),later=false,deferred=null;
   try{later=localStorage.getItem('ss_install_later')==='1'}catch(e){}
-  function show(){if(!standalone&&!later)box.hidden=false}
-  document.getElementById('installX').onclick=function(){box.hidden=true;try{localStorage.setItem('ss_install_later','1')}catch(e){}};
+  function show(){if(!standalone&&!later){box.hidden=false;document.body.classList.add('has-install')}}
+  function hide(){box.hidden=true;document.body.classList.remove('has-install')}
+  document.getElementById('installX').onclick=function(){hide();try{localStorage.setItem('ss_install_later','1')}catch(e){}};
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.hidden=false;show()});
-  btn.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.finally(function(){deferred=null;box.hidden=true})};
-  window.addEventListener('appinstalled',function(){box.hidden=true});
+  btn.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.finally(function(){deferred=null;hide()})};
+  window.addEventListener('appinstalled',hide);
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(ios&&!standalone){btn.hidden=true;txt.innerHTML='<b>Get the Secret Santa app</b>Tap <span aria-label="Share">Share ⬆︎</span>, then <b style="display:inline">Add to Home Screen</b>.';setTimeout(show,1500)}
 })();
