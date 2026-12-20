@@ -329,14 +329,19 @@ select{appearance:auto;font-size:16px}
 .b-sleigh{position:absolute;top:-24px;width:58px;margin-left:-29px;transition:left .8s ease}.b-sleigh svg{display:block;width:58px;height:33px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
 .b-end{position:absolute;right:-32px;top:-4px;font-size:26px}
 .b-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.b-chip{min-height:40px;border-radius:999px;border:2px solid #dfe5ec;background:var(--card);color:var(--ink);padding:0 14px;font-size:14px;font-weight:800}
+.b-chip{white-space:nowrap;min-height:40px;border-radius:999px;border:2px solid #dfe5ec;background:var(--card);color:var(--ink);padding:0 14px;font-size:14px;font-weight:800}
 .b-chip span{display:inline-block;min-width:22px;padding:1px 7px;margin-left:4px;border-radius:999px;background:var(--soft);font-size:12px}
 .b-chip[aria-pressed=true]{background:#0f2447;border-color:#0f2447;color:#fff}.b-chip[aria-pressed=true] span{background:#f6c945;color:#1b2433}
-.b-list{grid-template-columns:1fr;max-height:520px}
-.b-row{justify-content:space-between}.b-row .b-who{flex:1;min-width:0}
-.b-row .av{position:relative}.b-row .av i{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:15px;background:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.b-tag{flex:none;font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:#eef1f5;color:#5f6b63}
-.b-row.got{background:#e8f6ee;box-shadow:inset 3px 0 0 #1d8a52}.b-row.got .b-tag{background:#1d8a52;color:#fff}
+.b-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.b-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:14px;background:var(--soft);text-align:center;min-width:0}
+.b-tile .av{position:relative;width:40px;height:40px}
+.b-tile .av i{position:absolute;right:-7px;bottom:-5px;font-style:normal;font-size:14px;background:#fff;border-radius:50%;width:21px;height:21px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.b-tile b{font-size:14px;line-height:1.25;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto;min-height:35px}
+.b-tag{font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:#e4e9ef;color:#5f6b63;white-space:nowrap}
+.b-tile.got{background:#e8f6ee;box-shadow:inset 0 0 0 2px #a9dcbd}.b-tile.got .b-tag{background:#1d8a52;color:#fff}
+@media (max-width:380px){.b-tile b{font-size:11.5px}.b-chip{padding:0 7px;font-size:12px}}
+@media (max-width:560px){.b-grid{gap:6px}.b-tile{padding:9px 3px 8px;gap:5px;border-radius:12px}.b-tile .av{width:34px;height:34px;font-size:12px}.b-tile .av i{width:18px;height:18px;font-size:11px;right:-6px}.b-tile b{font-size:12px;min-height:30px}.b-tag{font-size:10.5px;padding:3px 6px}
+  .b-chips{gap:6px;flex-wrap:nowrap}.b-chip{padding:0 9px;font-size:12.5px;min-height:38px}.b-chip span{margin-left:2px;padding:1px 6px}}
 .b-note{margin:12px 0 0}
 @media (prefers-reduced-motion:reduce){.b-fill,.b-sleigh{transition:none}}
 .acc{display:flex;flex-direction:column;gap:12px;margin-top:16px}
@@ -601,9 +606,9 @@ function renderBoard(){
     <span class="b-end" aria-hidden="true">🎄</span></div>`;
   const chip=(f,l,c)=>`<button type="button" class="b-chip" data-f="${f}" aria-pressed="${boardFilter===f}">${l} <span>${c}</span></button>`;
   const chips=`<div class="b-chips">${chip('all','All',n)}${chip('arrived','🎁 Arrived',k)}${chip('waiting','⏳ Waiting',n-k)}</div>`;
-  const rows=list.length?list.map(r=>`<div class="person b-row${r.arrived?' got':''}"><span class="av" style="background:${colour(r.name)}">${esc(initials(r.name))}${r.arrived?'<i aria-hidden="true">🎁</i>':''}</span><span class="b-who"><b>${esc(r.name)}</b><span class="small">${esc(r.dept)}</span></span><span class="b-tag">${r.arrived?'Gift arrived':'On its way'}</span></div>`).join('')
+  const rows=list.length?list.map(r=>`<div class="b-tile${r.arrived?' got':''}" title="${esc(r.name)}${r.dept?' · '+esc(r.dept):''}"><span class="av" style="background:${colour(r.name)}">${esc(initials(r.name))}${r.arrived?'<i aria-hidden="true">🎁</i>':''}</span><b>${esc(r.name)}</b><span class="b-tag">${r.arrived?'Arrived':'On its way'}</span></div>`).join('')
     :`<p class="small" style="margin:14px 0 0">${boardFilter==='arrived'?'No gifts on the table yet. Be the first Santa to deliver! 🎅':'Nobody is waiting: every gift has arrived! 🎉'}</p>`;
-  $('#crowd').innerHTML=head+track+chips+`<div class="crowd b-list">${rows}</div><p class="small b-note">Only shows whose gift has arrived, never who brought it. 🤫</p>`;
+  $('#crowd').innerHTML=head+track+chips+`<div class="b-grid">${rows}</div><p class="small b-note">Only shows whose gift has arrived, never who brought it. 🤫</p>`;
   document.querySelectorAll('.b-chip').forEach(b=>b.onclick=()=>{boardFilter=b.dataset.f;renderBoard()})}
 
 function renderSide(){
