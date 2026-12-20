@@ -206,7 +206,22 @@ input.bad,textarea.bad{border-color:var(--red);background:#fff0f2;box-shadow:0 0
 .santa{position:absolute;right:12px;top:-46px;width:100px;height:112px;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px #0000002a)}
 .santa svg{width:100%;height:100%}
 @keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
-.letter{margin-top:12px;background:#fffaf0;color:#3b2a10;border:2px dashed var(--gold);border-radius:14px;padding:16px 18px;white-space:pre-wrap;font-size:17px}
+.letter{position:relative;margin-top:14px;background:#fffaf0 repeating-linear-gradient(180deg,transparent 0 31px,rgba(200,16,46,.07) 31px 32px);color:#3b2a10;border-radius:6px;padding:22px 22px 18px;font-size:16.5px;line-height:1.6;box-shadow:0 1px 0 #e9dcc0,0 10px 24px rgba(59,42,16,.16);border-top:6px solid #c8102e}
+.letter p{margin:0 0 12px}.letter p.hi{font-family:"Mountains of Christmas",cursive;font-size:26px;line-height:1.2;color:var(--red);font-weight:700}
+.letter[hidden],.env[hidden]{display:none}
+.letter.unfold{animation:unfold .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes unfold{from{opacity:0;transform:translateY(-14px) scaleY(.6);transform-origin:top}to{opacity:1;transform:none}}
+.env-fold{margin-top:14px;min-height:42px;font-size:14px;border-color:#d9c79a;color:#7a5a1a;background:transparent}
+.env{display:flex;align-items:center;gap:16px;width:100%;margin-top:14px;padding:14px 16px;min-height:96px;text-align:left;border:0;border-radius:16px;background:linear-gradient(180deg,#fff6e0,#ffe9bd);color:#3b2a10;cursor:pointer;box-shadow:0 4px 0 #e3c57d,0 10px 20px rgba(59,42,16,.15);transition:transform .15s}
+.env:hover{transform:translateY(-2px) rotate(-.5deg)}.env:active{transform:translateY(2px)}
+.env-art{position:relative;flex:none;width:86px;height:58px;border-radius:6px;background:#d7192f;box-shadow:inset 0 -14px 0 rgba(0,0,0,.08);overflow:hidden;animation:wiggle 4s ease-in-out infinite}
+.env-art::before,.env-art::after{content:"";position:absolute;bottom:0;width:0;height:0;border-bottom:30px solid #b30c26}
+.env-art::before{left:0;border-right:44px solid transparent}.env-art::after{right:0;border-left:44px solid transparent}
+.env-flap{position:absolute;left:0;top:0;width:0;height:0;border-left:43px solid transparent;border-right:43px solid transparent;border-top:34px solid #ef3049;z-index:1}
+.env-seal{position:absolute;left:50%;top:22px;z-index:2;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#f6c945;color:#8a5a00;font:700 15px/24px "Mountains of Christmas",cursive;text-align:center;box-shadow:0 0 0 3px rgba(246,201,69,.4)}
+.env-txt b{display:block;font-size:17px;line-height:1.3}.env-txt span{display:block;margin-top:4px;font-size:14px;font-weight:800;color:var(--red)}
+@keyframes wiggle{0%,86%,100%{rotate:0deg}89%{rotate:-4deg}92%{rotate:4deg}95%{rotate:-2deg}}
+@media (prefers-reduced-motion:reduce){.env-art,.letter.unfold{animation:none}}
 .letter .sig{display:block;margin-top:10px;font-family:"Mountains of Christmas",cursive;font-size:22px;color:var(--red)}
 .rules{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .rules li{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 14px}
@@ -307,6 +322,33 @@ select{appearance:auto;font-size:16px}
 .foot{padding-bottom:84px}
 @media (max-width:560px){.hero-acts{grid-template-columns:1fr;gap:20px}.dock button{padding:0 13px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.gbtn,.gbtn::after{animation:none}.dock{transition:none}}
+.board .b-sum{margin:6px 0 0;font-size:16px;color:var(--mute)}.board .b-sum b{color:var(--ink);font-size:20px}
+.b-done{margin-top:10px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#fff3d6,#e1f3e8);display:flex;flex-direction:column;gap:2px}.b-done b{font-size:18px}.b-done span{color:var(--mute)}
+.b-track{position:relative;height:30px;margin:26px 34px 8px 6px;border-radius:999px;background:repeating-linear-gradient(90deg,#e6ecf3 0 14px,#f2f5f9 14px 28px);box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
+.b-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#f6c945,#f2a531);min-width:14px;transition:width .8s ease}
+.b-sleigh{position:absolute;top:-24px;width:58px;margin-left:-29px;transition:left .8s ease}.b-sleigh svg{display:block;width:58px;height:33px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.b-end{position:absolute;right:-32px;top:-4px;font-size:26px}
+.b-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.b-chip{min-height:40px;border-radius:999px;border:2px solid #dfe5ec;background:var(--card);color:var(--ink);padding:0 14px;font-size:14px;font-weight:800}
+.b-chip span{display:inline-block;min-width:22px;padding:1px 7px;margin-left:4px;border-radius:999px;background:var(--soft);font-size:12px}
+.b-chip[aria-pressed=true]{background:#0f2447;border-color:#0f2447;color:#fff}.b-chip[aria-pressed=true] span{background:#f6c945;color:#1b2433}
+.b-list{grid-template-columns:1fr;max-height:520px}
+.b-row{justify-content:space-between}.b-row .b-who{flex:1;min-width:0}
+.b-row .av{position:relative}.b-row .av i{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:15px;background:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.b-tag{flex:none;font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:#eef1f5;color:#5f6b63}
+.b-row.got{background:#e8f6ee;box-shadow:inset 3px 0 0 #1d8a52}.b-row.got .b-tag{background:#1d8a52;color:#fff}
+.b-note{margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){.b-fill,.b-sleigh{transition:none}}
+.acc{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.acc-row{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:12px 16px;text-align:left;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);transition:transform .15s,border-color .15s,box-shadow .15s}
+.acc-row:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.08)}
+.acc-row.red{border-color:#f3c1c9;background:#fff5f6}.acc-row.red:hover{border-color:#c8102e}
+.acc-row.green{border-color:#bfe3cd;background:#f1faf4}.acc-row.green:hover{border-color:#1d8a52}
+.acc-ic{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.acc-tx{flex:1;min-width:0}.acc-tx b{display:block;font-size:18px;line-height:1.2}.acc-tx small{display:block;margin-top:3px;font-size:14px;font-weight:600;color:var(--mute);line-height:1.35}
+.acc-row.red b{color:#b00b25}.acc-row.green b{color:#16603a}
+.acc-chev{flex:none;font-size:30px;line-height:1;color:var(--mute);font-weight:400}
+.acc-back{min-height:40px;padding:0 12px;margin:0 0 10px;border:0;background:var(--soft);color:var(--ink);font-size:14px;border-radius:999px}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
@@ -450,10 +492,12 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="steps" id="steps"></div>
       <div id="panel" style="margin-top:22px"><h2>Loading…</h2></div>
     </section>
-      <section class="card"><h2 id="whoH">Who's in</h2><div id="crowd"></div></section>
+      <section class="card" id="crowdCard"><h2 id="whoH">Who's in</h2><div id="crowd"></div></section>
     </div>
     <aside class="side">
-      <section class="card santa-card" id="msgCard" hidden><div class="santa" aria-hidden="true"><svg viewBox="0 0 100 112"><path d="M16 46Q28 4 64 8Q86 11 89 36L84 46Z" fill="#c8102e"/><path d="M64 8Q80 10 86 28" fill="none" stroke="#a10c24" stroke-width="3" stroke-linecap="round"/><circle cx="89" cy="37" r="8" fill="#fff" stroke="#e4e9ee" stroke-width="2"/><ellipse cx="50" cy="63" rx="25" ry="21" fill="#f6c9a8"/><path d="M24 64Q20 102 50 108Q80 102 76 64Q70 80 60 76Q50 86 40 76Q30 80 24 64Z" fill="#fff" stroke="#e4e9ee" stroke-width="2"/><rect x="9" y="40" width="82" height="15" rx="7.5" fill="#fff" stroke="#e4e9ee" stroke-width="2"/><path d="M36 54q5-3 9 0M55 54q5-3 9 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="41" cy="60" rx="2.6" ry="3.2" fill="#3a2a20"/><ellipse cx="59" cy="60" rx="2.6" ry="3.2" fill="#3a2a20"/><circle cx="35" cy="68" r="5" fill="#f08a8a" opacity=".55"/><circle cx="65" cy="68" r="5" fill="#f08a8a" opacity=".55"/><ellipse cx="50" cy="81" rx="5" ry="3.5" fill="#b3404a"/><path d="M50 72Q40 64 30 73Q40 80 50 74Q60 80 70 73Q60 64 50 72Z" fill="#fff" stroke="#e4e9ee" stroke-width="1.5"/><circle cx="50" cy="68" r="5.5" fill="#ee9a7e"/></svg></div><h2 id="noteTitle">Special briefing from Santa</h2><div class="letter"><span id="note"></span><span class="sig" id="sig"></span></div></section>
+      <section class="card santa-card" id="msgCard" hidden><div class="santa" aria-hidden="true"><svg viewBox="0 0 100 112"><path d="M16 46Q28 4 64 8Q86 11 89 36L84 46Z" fill="#c8102e"/><path d="M64 8Q80 10 86 28" fill="none" stroke="#a10c24" stroke-width="3" stroke-linecap="round"/><circle cx="89" cy="37" r="8" fill="#fff" stroke="#e4e9ee" stroke-width="2"/><ellipse cx="50" cy="63" rx="25" ry="21" fill="#f6c9a8"/><path d="M24 64Q20 102 50 108Q80 102 76 64Q70 80 60 76Q50 86 40 76Q30 80 24 64Z" fill="#fff" stroke="#e4e9ee" stroke-width="2"/><rect x="9" y="40" width="82" height="15" rx="7.5" fill="#fff" stroke="#e4e9ee" stroke-width="2"/><path d="M36 54q5-3 9 0M55 54q5-3 9 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="41" cy="60" rx="2.6" ry="3.2" fill="#3a2a20"/><ellipse cx="59" cy="60" rx="2.6" ry="3.2" fill="#3a2a20"/><circle cx="35" cy="68" r="5" fill="#f08a8a" opacity=".55"/><circle cx="65" cy="68" r="5" fill="#f08a8a" opacity=".55"/><ellipse cx="50" cy="81" rx="5" ry="3.5" fill="#b3404a"/><path d="M50 72Q40 64 30 73Q40 80 50 74Q60 80 70 73Q60 64 50 72Z" fill="#fff" stroke="#e4e9ee" stroke-width="1.5"/><circle cx="50" cy="68" r="5.5" fill="#ee9a7e"/></svg></div><h2 id="noteTitle">Special briefing from Santa</h2>
+        <button class="env" id="envOpen" aria-expanded="false" aria-controls="letterBox"><span class="env-art" aria-hidden="true"><span class="env-flap"></span><span class="env-seal">S</span></span><span class="env-txt"><b id="envTease"></b><span>Tap to open Santa's letter</span></span></button>
+        <div class="letter" id="letterBox" hidden><div id="note"></div><span class="sig" id="sig"></span><button class="env-fold" id="envFold">Fold the letter away</button></div></section>
       <section class="card"><h2>Secret Santa golden rules</h2>
         <ul class="rules">
           <li><span class="em">🤫</span><span><b>Keep it secret.</b> Don't tell anyone who you drew — not even your desk neighbour.</span></li>
@@ -503,7 +547,7 @@ const goPanel=sel=>{const el=(sel&&panel.querySelector(sel))||panel;setTimeout((
 const qMatch=()=>{justJoined=null;editing=false;
   if(data){render();goPanel()}
   else if(session){loadMine();goPanel()}
-  else{mode='login';render();goPanel();setTimeout(()=>{const e=$('#lEmail');if(e&&!e.value)e.focus({preventScroll:true})},450)}};
+  else{mode='login';loginOpen=true;render();goPanel();setTimeout(()=>{const e=$('#lEmail');if(e&&!e.value)e.focus({preventScroll:true})},450)}};
 const qGift=()=>{justJoined=null;editing=false;
   if(data&&data.match){render();goPanel('.deliver')}
   else{mode='deliver';pub={pair:null,photo:null,done:null};render();goPanel()}};
@@ -532,6 +576,36 @@ function renderHow(){
   $('#howH').textContent='What happens now 🎄';grid.className='how-grid four';
   grid.innerHTML=cards.map((c,k)=>`<div class="card ${c[0]}"><div class="badge" style="background:${c[1]}">${c[2]}<span class="n">${c[0]==='done'?'✓':k+1}</span></div><h3>${c[3]}</h3><p>${c[4]}</p></div>`).join('')}
 
+// Santa's message arrives as a sealed letter: a short teaser, tap to open
+let letterOpen=false;
+function renderLetter(){const m=String(info.message||'').trim();
+  const lines=m.split('\n'),greet=(lines[0]||'').trim(),paras=lines.slice(1).join('\n').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  $('#note').innerHTML=(greet?`<p class="hi">${esc(greet)}</p>`:'')+paras.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('');
+  const first=(m.split('\n')[0]||'').trim();$('#envTease').textContent=first.length>70?first.slice(0,68)+'…':first;
+  $('#envOpen').hidden=letterOpen;$('#letterBox').hidden=!letterOpen;$('#envOpen').setAttribute('aria-expanded',String(letterOpen))}
+$('#envOpen').onclick=()=>{letterOpen=true;renderLetter();$('#letterBox').classList.add('unfold');$('#envFold').focus({preventScroll:true})};
+$('#envFold').onclick=()=>{letterOpen=false;$('#letterBox').classList.remove('unfold');renderLetter();$('#envOpen').focus({preventScroll:true})};
+let boardFilter='all';
+// after the draw, "Who's in" becomes Santa's delivery board: whose gift is already waiting on the table
+function renderBoard(){
+  const all=info.roster,got=all.filter(r=>r.arrived),wait=all.filter(r=>!r.arrived),n=all.length,k=got.length,pct=n?Math.round(k*100/n):0;
+  const byName=(a,b)=>a.name.localeCompare(b.name);
+  const list=(boardFilter==='arrived'?got:boardFilter==='waiting'?wait:got.slice().sort(byName).concat(wait.slice().sort(byName)));
+  if(boardFilter!=='all')list.sort(byName);
+  $('#crowdCard').classList.add('board');
+  $('#whoH').innerHTML='Santa\'s delivery board <span aria-hidden="true">🛷</span>';
+  const head=k===n?`<div class="b-done"><b>🎉 Every gift has landed!</b><span>Santa's job is done. Time to unwrap!</span></div>`
+    :`<p class="b-sum"><b>${k}</b> of <b>${n}</b> gifts are waiting on the table${k?'':' · the sleigh is just taking off'}</p>`;
+  const track=`<div class="b-track" role="img" aria-label="${k} of ${n} gifts delivered"><div class="b-fill" style="width:${pct}%"></div>
+    <span class="b-sleigh" style="left:${pct}%"><svg viewBox="0 0 64 36" aria-hidden="true"><path d="M6 22h38c6 0 10-4 12-10l2-6" fill="none" stroke="#f6c945" stroke-width="3.5" stroke-linecap="round"/><path d="M10 8h28c4 0 6 3 5 7l-2 6H12c-4 0-6-3-5-6z" fill="#d7192f"/><rect x="16" y="1" width="12" height="9" rx="2" fill="#1d8a52"/><rect x="21" y="1" width="3" height="9" fill="#f6c945"/><path d="M8 28h44" stroke="#f6c945" stroke-width="3" stroke-linecap="round"/></svg></span>
+    <span class="b-end" aria-hidden="true">🎄</span></div>`;
+  const chip=(f,l,c)=>`<button type="button" class="b-chip" data-f="${f}" aria-pressed="${boardFilter===f}">${l} <span>${c}</span></button>`;
+  const chips=`<div class="b-chips">${chip('all','All',n)}${chip('arrived','🎁 Arrived',k)}${chip('waiting','⏳ Waiting',n-k)}</div>`;
+  const rows=list.length?list.map(r=>`<div class="person b-row${r.arrived?' got':''}"><span class="av" style="background:${colour(r.name)}">${esc(initials(r.name))}${r.arrived?'<i aria-hidden="true">🎁</i>':''}</span><span class="b-who"><b>${esc(r.name)}</b><span class="small">${esc(r.dept)}</span></span><span class="b-tag">${r.arrived?'Gift arrived':'On its way'}</span></div>`).join('')
+    :`<p class="small" style="margin:14px 0 0">${boardFilter==='arrived'?'No gifts on the table yet. Be the first Santa to deliver! 🎅':'Nobody is waiting: every gift has arrived! 🎉'}</p>`;
+  $('#crowd').innerHTML=head+track+chips+`<div class="crowd b-list">${rows}</div><p class="small b-note">Only shows whose gift has arrived, never who brought it. 🤫</p>`;
+  document.querySelectorAll('.b-chip').forEach(b=>b.onclick=()=>{boardFilter=b.dataset.f;renderBoard()})}
+
 function renderSide(){
   renderHow();
   $('#heroActs').hidden=$('#dock').hidden=!info.drawn;
@@ -543,16 +617,17 @@ function renderSide(){
   $('[data-s=gift]').textContent=sent?'Done! See your photo and note':'Snap a photo, stay secret';
   $('#evName').textContent=info.event||'Office Secret Santa';document.title=info.event||'Office Secret Santa';
   $('#hello').textContent=data?`Hello ${data.profile.name}! ${info.drawn?'Your match is waiting for you below 🎁':''+(info.checking?'You\'re on the list — matches are coming soon!':'You\'re on the list — names haven\'t been drawn yet.')}`:info.drawn?'Matches are out! Buy your gift, place it on the table and confirm your delivery with a photo 🎁':info.checking?'Sign-ups are closed: Santa is checking the matches. They\'ll be out very soon! 🎅':'Sign up, tell your Secret Santa what you\'d love, and get ready for some festive surprises!';
-  const f=[[IC.cal,'Gifts exchange before',fmtDate(info.exchangeDate)],[IC.gift,'Budget',info.budget],[IC.clock,'Sign up by',info.drawn?'':info.deadline],[IC.star,'Status',info.drawn?'Names drawn!':info.checking?'Matches being checked':`${info.roster.length} joined so far`]].filter(x=>x[2]);
+  const f=[[IC.cal,'Gifts exchange before',fmtDate(info.exchangeDate)],[IC.gift,'Budget',info.budget],[IC.clock,'Sign up by',info.drawn?'':info.deadline],[IC.star,info.drawn?'Gifts on the table':'Status',info.drawn?`${info.roster.filter(r=>r.arrived).length} of ${info.roster.length} arrived`:info.checking?'Matches being checked':`${info.roster.length} joined so far`]].filter(x=>x[2]);
   $('#facts').innerHTML=f.map(([i,k,v])=>`<div class="pill">${i}<span><small>${esc(k)}</small>${esc(v)}</span></div>`).join('');
   const dl=daysTo(info.exchangeDate);
   $('#count').innerHTML=dl==null||dl<0?'':dl===0?'<div class="count">🎁 Last day to exchange gifts!</div>':`<div class="count"><b>${dl}</b>${dl===1?'day':'days'} left to exchange gifts</div>`;
-  $('#msgCard').hidden=!info.message;$('#note').textContent=info.message||'';$('#noteTitle').textContent=info.noteTitle||'Special briefing from Santa';$('#sig').textContent=info.signature||'';$('#sig').hidden=!info.signature;
+  $('#msgCard').hidden=!info.message;renderLetter();$('#noteTitle').textContent=info.noteTitle||'Special briefing from Santa';$('#sig').textContent=info.signature||'';$('#sig').hidden=!info.signature;
   $('#footNote').textContent=info.footer||'';$('#footNote').hidden=!info.footer;
   $('#ruleBudget').textContent=info.budget?`(${info.budget}) `:'';
+  if(info.drawn&&info.roster.length)renderBoard();else{$('#crowdCard').classList.remove('board');
   $('#whoH').textContent=`Who's in · ${info.roster.length}`;
   $('#crowd').innerHTML=info.roster.length?`<div class="crowd">${info.roster.map(r=>`<div class="person"><span class="av" style="background:${colour(r.name)}">${esc(initials(r.name))}</span><span><b>${esc(r.name)}</b><span class="small">${esc(r.dept)}</span></span></div>`).join('')}</div>`
-    :`<div class="empty"><svg viewBox="0 0 120 90"><path d="M14 52h78q14 0 18-14" fill="none" stroke="#7a4a24" stroke-width="5" stroke-linecap="round"/><path d="M22 52q0-26 26-26h34q8 0 8 10v16z" fill="#e0213d"/><path d="M22 52v10h70" fill="none" stroke="#f2b632" stroke-width="5" stroke-linecap="round"/><rect x="50" y="10" width="20" height="18" rx="2" fill="#3d7be0"/><rect x="58" y="10" width="4" height="18" fill="#fff"/><rect x="34" y="14" width="16" height="14" rx="2" fill="#f2b632"/></svg><b>Santa's sleigh is empty!</b><span class="small">Be the first to join the gift swap.</span></div>`;
+    :`<div class="empty"><svg viewBox="0 0 120 90"><path d="M14 52h78q14 0 18-14" fill="none" stroke="#7a4a24" stroke-width="5" stroke-linecap="round"/><path d="M22 52q0-26 26-26h34q8 0 8 10v16z" fill="#e0213d"/><path d="M22 52v10h70" fill="none" stroke="#f2b632" stroke-width="5" stroke-linecap="round"/><rect x="50" y="10" width="20" height="18" rx="2" fill="#3d7be0"/><rect x="58" y="10" width="4" height="18" fill="#fff"/><rect x="34" y="14" width="16" height="14" rx="2" fill="#f2b632"/></svg><b>Santa's sleigh is empty!</b><span class="small">Be the first to join the gift swap.</span></div>`;}
   const joined=!!(data||justJoined),drawn=info.drawn,seen=drawn&&unwrapped&&data&&data.match;
   const sd=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
   const dd=daysTo(info.deadline);
@@ -563,6 +638,7 @@ function renderSide(){
   const past=d=>{const n=daysTo(d);return n!=null&&n<0};
   const st=[['Join the gift swap',joined,b1],['Santa\'s wheel spins — secret matches made ✨',drawn,b2],['Unwrap your match',seen,b3],['Place your gift on the special landing table 🎁',!!(data&&data.delivery)||past(info.exchangeDate||info.dropDate)&&drawn,b4]];
   const now=st.findIndex(s=>!s[1]);
+  $('#steps').hidden=info.drawn;$('#panel').style.marginTop=info.drawn?'0':'22px';
   $('#steps').innerHTML=st.map((s,i)=>`<div class="step ${s[1]?'done':i===now?'now':''}"><span class="ic">${s[1]?'✓':i+1}</span><span class="sl">${esc(s[0])}</span>${s[2]?`<span class="when${i===0&&dd!=null&&dd>=0&&dd<=3&&!info.drawn&&!info.checking?' soon':''}">${esc(s[2])}</span>`:''}</div>`).join('')}
 
 function profileFields(p){p=p||{};return `
@@ -618,14 +694,22 @@ function renderJoined(){const r=justJoined;
     <div class="actions" style="justify-content:center"><button class="pri" id="goMine">Go to my profile</button></div></div>`;
   $('#goMine').onclick=()=>{justJoined=null;loadMine()}}
 
+// after the draw the panel starts tidy: two tappable choices; the sign-in form only opens when asked for
+let loginOpen=false;
 function renderLogin(msg){
-  panel.innerHTML=`${toggle('login')}${info.drawn?'<div class="quick-deliver top"><b>📦 Gift already on the table?</b><span>Confirm your delivery with a photo, no code needed.</span><button class="pri" id="toDeliver">Confirm gift delivery</button></div>':''}<h2>See my match 🎅</h2><p class="small" style="margin:4px 0 0">Enter the email you joined with and your personal code. <b>You only do this once:</b> the app remembers you on this phone.</p>
+  if(info.drawn&&!loginOpen&&!msg){
+    panel.innerHTML=`<h2>Your Secret Santa 🎅</h2><p class="small" style="margin:4px 0 0">What would you like to do?</p>
+      <div class="acc"><button type="button" class="acc-row red" id="openLogin" aria-expanded="false"><span class="acc-ic" aria-hidden="true">🎅</span><span class="acc-tx"><b>See my match</b><small>Sign in with your email and code</small></span><span class="acc-chev" aria-hidden="true">›</span></button>
+      <button type="button" class="acc-row green" id="toDeliver"><span class="acc-ic" aria-hidden="true">📦</span><span class="acc-tx"><b>Gift already on the table?</b><small>Confirm your delivery with a photo, no code needed</small></span><span class="acc-chev" aria-hidden="true">›</span></button></div>`;
+    $('#openLogin').onclick=()=>{loginOpen=true;renderLogin();const e=$('#lEmail');if(e)e.focus()};
+    $('#toDeliver').onclick=()=>{mode='deliver';pub={pair:null,photo:null,done:null};render()};return}
+  panel.innerHTML=`${toggle('login')}${info.drawn?'<button type="button" class="acc-back" id="closeLogin">‹ Back</button>':''}<h2>See my match 🎅</h2><p class="small" style="margin:4px 0 0">Enter the email you joined with and your personal code. <b>You only do this once:</b> the app remembers you on this phone.</p>
     <form id="lf" novalidate><label for="lEmail">Email ID</label><input type="email" id="lEmail" autocomplete="email" value="${esc(session?session.email:'')}">
     <label for="lCode">Personal code</label><input type="text" id="lCode" autocomplete="off" maxlength="12" placeholder="e.g. K7P2QX" style="text-transform:uppercase;letter-spacing:3px" value="${esc(session?session.code:'')}">
     <div class="actions"><button class="pri" type="submit" id="lBtn">Open</button><span class="msg err" id="lMsg" role="status">${esc(msg||'')}</span></div></form><p class="small" style="margin:14px 0 0">No code, or lost it? <button type="button" id="sendCode" style="min-height:44px;margin-left:4px">✉️ Email me my code</button></p>`;
   bindToggle();
   const sc=$('#sendCode');if(sc)sc.onclick=async()=>{const m=$('#lMsg'),em=$('#lEmail').value.trim();if(!em){m.className='msg err';m.textContent='Type your email first, then tap Email me my code.';$('#lEmail').focus();return}sc.disabled=true;m.className='msg';m.textContent='Sending…';try{await run('sendMyCode',em);m.className='msg ok';m.textContent='If that email has joined, your code is on its way. Check your inbox (and spam).';$('#lCode').focus()}catch(err){m.className='msg err';m.textContent=errText(err)}sc.disabled=false};
-  const td=$('#toDeliver');if(td)td.onclick=()=>{mode='deliver';pub={pair:null,photo:null,done:null};render()};
+  const cl=$('#closeLogin');if(cl)cl.onclick=()=>{loginOpen=false;renderLogin()};
   $('#lf').addEventListener('submit',e=>{e.preventDefault();session={email:$('#lEmail').value.trim().toLowerCase(),code:$('#lCode').value.trim().toUpperCase()};loadMine()})}
 
 async function loadMine(){
@@ -673,7 +757,7 @@ function renderMine(){const p=data.profile;
   const u=$('#unwrap');if(u)u.onclick=()=>{unwrapped=true;render()};
   const h=$('#hide');if(h)h.onclick=()=>{unwrapped=false;render()};
   $('#edit').onclick=()=>{editing=true;render()};
-  $('#out').onclick=()=>{session=null;data=null;store.set(null);mode=info.drawn?'login':'choose';render()};
+  $('#out').onclick=()=>{session=null;data=null;store.set(null);loginOpen=false;mode=info.drawn?'login':'choose';render()};
   const l=$('#leave');if(l)l.onclick=async()=>{if(l.dataset.sure!=='1'){l.dataset.sure='1';l.textContent='Tap again to confirm';return}
     l.disabled=true;try{await run('leave',session.email,session.code);session=null;data=null;store.set(null);mode='choose';await refreshInfo();render()}catch(err){l.textContent=errText(err)}}}
 
