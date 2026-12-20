@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Santa</title>
+<meta name="description" content="Our office Secret Santa: join, see your match and confirm your gift delivery.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f2447">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Secret Santa">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+#splash{position:fixed;inset:0;z-index:9999;background:#0f2447;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;transition:opacity .45s ease,visibility .45s}
+#splash.gone{opacity:0;visibility:hidden;pointer-events:none}
+#splash img{width:132px;height:132px;border-radius:30px;box-shadow:0 10px 40px rgba(246,201,69,.35);animation:spBob 1.6s ease-in-out infinite}
+#splash .t{margin:6px 0 0;font:700 46px/1 'Mountains of Christmas',Georgia,serif;color:#f6c945}
+#splash .s{margin:0;font:700 15px Nunito,system-ui,sans-serif;color:#c8d6ee;letter-spacing:.5px}
+#splash i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:spFall linear infinite}
+@keyframes spBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes spFall{to{transform:translateY(105vh)}}
+@media (prefers-reduced-motion:reduce){#splash img,#splash i{animation:none}#splash i{display:none}}
+#install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9000;max-width:520px;margin:0 auto;background:#0f2447;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#install[hidden]{display:none}
+#install img{width:44px;height:44px;border-radius:10px;flex:none}
+#install p{margin:0;flex:1;font-size:14px;line-height:1.35}
+#install b{display:block;font-size:15px}
+#install button{min-height:44px;border-color:#f6c945;background:#f6c945;color:#1b2433;padding:0 14px}
+#install button.x{background:transparent;border-color:transparent;color:#c8d6ee;padding:0 8px;font-size:20px}
+@media (display-mode:standalone){html{background:#0f2447}body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#5b9ddd;--bg2:#cfe7fa;--ink:#24302a;--mute:#5f6b63;--red:#c8102e;--red2:#9e0c24;--green:#1d6b45;--leaf:#2f7d4f;--gold:#f2b632;--card:#fff;--soft:#f3f4f1;--line:#e2e6df;--blue:#1f5fd6}
+@media (prefers-color-scheme:dark){:root{--bg:#0d2244;--bg2:#24497a;--ink:#eef3ee;--mute:#a9b8ad;--card:#26302a;--soft:#2f3a33;--line:#3b4a40;--green:#6fd39a;--blue:#7aa7ff}}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:hidden;min-height:100vh;
+  background:linear-gradient(180deg,var(--bg) 0,var(--bg) 950px,#8fc0ee 60%,#c4e1f8 88%,var(--bg2) 100%);background-color:var(--bg)}
+@media (prefers-color-scheme:dark){body{background:linear-gradient(180deg,var(--bg) 0,var(--bg) 950px,#163463 60%,var(--bg2) 100%)}}
+/* falling snow over the sky (behind the cards) */
+.skyflakes{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.page,.foot{position:relative}
+.flake{position:absolute;top:-60px;animation:drift linear infinite;will-change:transform}
+.flake i{display:block;width:100%;height:100%;animation:spin linear infinite;filter:drop-shadow(0 0 4px #ffffffcc);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Cg stroke='white' stroke-width='2.4' stroke-linecap='round' fill='none'%3E%3Cpath d='M0-18V18M-15.6-9L15.6 9M-15.6 9L15.6-9M0-12l-5-5M0-12l5-5M0 12l-5 5M0 12l5 5M-10.4-6l-7 1.5M-10.4-6l-2-6.8M10.4 6l7-1.5M10.4 6l2 6.8M10.4-6l7 1.5M10.4-6l2-6.8M-10.4 6l-7-1.5M-10.4 6l-2 6.8'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+.flake.gift i{background:none;filter:drop-shadow(0 3px 4px #0000002e);animation-name:wobble;animation-timing-function:ease-in-out;animation-direction:alternate}
+.flake.gift svg{width:100%;height:100%;display:block}
+@keyframes wobble{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.flake.dot i{background:radial-gradient(circle,#fff 0 45%,#ffffff00 70%)}
+@keyframes drift{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(var(--sw),28vh,0)}50%{transform:translate3d(0,56vh,0)}75%{transform:translate3d(calc(var(--sw)*-1),84vh,0)}100%{transform:translate3d(0,calc(100vh + 80px),0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:46px;border-radius:10px;border:2px solid var(--blue);background:var(--card);color:var(--blue);padding:0 18px;cursor:pointer;font-weight:800}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff}.pri:hover:not(:disabled){background:var(--red2);border-color:var(--red2)}
+.wide{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* page frame */
+.page{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.col{display:grid;gap:24px}
+@media(max-width:1060px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.col.c3{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+@media(max-width:720px){.grid{display:flex;flex-direction:column}.grid>.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}}
+
+.card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 2px 0 #0000000d,0 10px 30px #00000014;position:relative}
+.card h2{font-size:22px;font-weight:800}
+.card.top{border-top:8px solid var(--red);padding-top:18px}
+hr{border:0;border-top:1.5px solid var(--line);margin:18px 0}
+
+/* event card with garland */
+.event{margin-top:64px}
+.garland{position:absolute;left:4px;right:4px;top:-70px;height:84px;pointer-events:none;animation:sway 1s ease-out}
+.garland svg{width:100%;height:100%}
+.title{font-family:"Mountains of Christmas",cursive;font-size:clamp(38px,5vw,46px);color:var(--red);line-height:1;margin-top:6px}
+@media (prefers-color-scheme:dark){.title{color:#ff6b7f}}
+.hello{margin:8px 0 14px}
+.fact{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:10px;font-weight:700}
+.fact svg{flex:none;width:22px;height:22px}
+.fact .lbl{font-weight:600;color:var(--mute);font-size:13px;display:block}
+@keyframes sway{from{transform:translateY(-14px) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
+
+/* step tracker */
+.steps{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.step{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--soft);font-weight:700;color:var(--mute)}
+.step .sl{flex:1 1 auto}
+.step .when{flex:none;margin-left:auto;white-space:nowrap;font-size:14px;font-weight:800;color:var(--red);background:#e3f1ff;border:1.5px solid #9cc6ef;border-radius:10px;padding:5px 12px}
+.step .when.soon{background:#fff3d6;border-color:var(--gold);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.step.done .when{background:#e1f3e8;border-color:#9fd2b3;color:var(--green)}
+@media(max-width:520px){.step{flex-wrap:wrap}.step .when{margin-left:36px}}
+@media (prefers-color-scheme:dark){.step .when{background:#16304f;border-color:#2f5f93;color:#ff8a9a}}
+.step+.step{border-top:1.5px solid var(--card)}
+.step .ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;font-size:13px}
+.step.done{color:var(--green)}.step.done .ic{background:var(--green);border-color:var(--green);color:#fff}
+.step.now{background:var(--card);color:var(--ink)}.step.now .ic{border-color:var(--red);color:var(--red)}
+
+/* forms */
+label{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);padding:10px 12px}
+textarea{min-height:88px;resize:vertical}
+.req{color:var(--red);font-weight:800}.req-note{margin:0 0 4px;text-align:right}
+input.bad,textarea.bad{border-color:var(--red);background:#fff0f2;box-shadow:0 0 0 3px #c8102e22}
+@media (prefers-color-scheme:dark){input.bad,textarea.bad{background:#3a1820}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.msg{font-weight:700}.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:12px}.check input{width:22px;height:22px;accent-color:var(--red)}
+
+/* people list */
+.people{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;max-height:430px;overflow:auto}
+.people li{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:8px 12px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.people b{display:block;color:var(--blue)}.people .small{display:block;line-height:1.2}
+
+/* wish chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--soft);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+.chip.no{text-decoration:line-through;text-decoration-color:var(--red);color:var(--mute)}
+
+/* message bubble */
+.bubble{background:var(--soft);border-radius:12px;padding:14px;margin-top:12px;white-space:pre-wrap}
+.bubble .who{font-weight:800;display:flex;gap:8px;align-items:center;margin-bottom:6px}
+
+/* reveal */
+.wrapped{margin-top:16px;width:100%;min-height:170px;border-radius:14px;border:0;background:repeating-linear-gradient(45deg,var(--red) 0 22px,var(--red2) 22px 44px);color:#fff;font-size:20px;position:relative;overflow:hidden}
+.wrapped::before,.wrapped::after{content:"";position:absolute;background:var(--gold)}
+.wrapped::before{left:50%;top:0;bottom:0;width:24px;margin-left:-12px}.wrapped::after{top:50%;left:0;right:0;height:24px;margin-top:-12px}
+.wrapped span{position:relative;z-index:1;background:var(--red2);padding:8px 16px;border-radius:10px}
+.wrapped:hover{filter:brightness(1.05)}
+.reveal{text-align:center;margin-top:14px;animation:pop .6s ease-out}
+.reveal .nm{font-family:"Mountains of Christmas",cursive;font-size:clamp(48px,9vw,64px);color:var(--red);line-height:1}
+@media (prefers-color-scheme:dark){.reveal .nm{color:#ff6b7f}}
+.reveal .dep{font-weight:800}
+.wl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px;text-align:left}
+.wl>div{background:var(--soft);border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wl b{display:block;font-size:13px;color:var(--mute)}
+.wl .chips{white-space:normal}.wl>div{white-space:normal}.wl .chip{background:var(--card)}
+@media(max-width:520px){.wl{grid-template-columns:minmax(0,1fr)}}
+.code{font:800 clamp(34px,8vw,46px)/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:var(--red);background:#fff6e0;display:inline-block;padding:14px 20px;border-radius:12px;border:2px dashed var(--gold);margin:10px 0}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+
+/* ===== festive hero ===== */
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 75% 110%,#e8314b 0,#c8102e 38%,#7d0a1e 100%);padding:58px max(4vw,16px) 0}
+.hero-in{position:relative;z-index:2;max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:end}
+.hero-txt{padding-bottom:70px}
+.kicker{display:inline-flex;gap:8px;align-items:center;background:#ffffff26;border:1.5px solid #ffffff40;border-radius:99px;padding:6px 16px;font-weight:800;margin:0 0 14px;font-size:15px}
+.hero .title{color:#fff;font-size:clamp(42px,5.4vw,74px);line-height:1.02;text-shadow:0 4px 0 #6d0819;margin:0;text-wrap:balance}
+.hero .hello{font-size:clamp(17px,1.6vw,20px);max-width:46ch;margin:14px 0 0;color:#fff}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pill{display:flex;align-items:center;gap:10px;background:#fff;color:#24302a;border-radius:14px;padding:9px 16px 9px 12px;font-weight:800;box-shadow:0 4px 0 #00000026}
+.pill svg{flex:none;width:22px;height:22px;color:#c8102e}
+.pill small{display:block;font-weight:700;color:#6b756e;font-size:12px;line-height:1.2}
+.count{margin-top:16px;display:inline-flex;align-items:center;gap:12px;background:#f2b632;color:#3a2600;border-radius:16px;padding:10px 20px;font-weight:800;box-shadow:0 4px 0 #b9850f}
+.count b{font-size:38px;line-height:1}
+.hero-art{align-self:end}
+.hero-art svg{display:block;width:100%;max-height:420px}
+.wave{position:relative;z-index:3;display:block;width:calc(100% + 2*max(4vw,16px));max-width:none;height:46px;margin:-44px 0 0 calc(-1*max(4vw,16px))}
+.santa-big{transform-box:fill-box;transform-origin:50% 100%;animation:laugh .9s ease-in-out infinite}
+@keyframes laugh{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-4px) scale(1.02,.985)}60%{transform:translateY(0) scale(.99,1.01)}}
+.wave-arm{transform-box:fill-box;transform-origin:15% 95%;animation:waveArm .8s ease-in-out infinite alternate}
+@keyframes waveArm{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+.hoho{transform-box:fill-box;transform-origin:60% 100%;animation:hoho 2.6s ease-in-out infinite}
+@keyframes hoho{0%,100%{transform:scale(1)}10%{transform:scale(1.12)}20%{transform:scale(.96)}30%{transform:scale(1.04)}40%{transform:scale(1)}}
+.glow{animation:glow 2.4s ease-in-out infinite;transform-origin:220px 36px}
+@keyframes glow{50%{opacity:.15;transform:scale(1.25)}}
+/* fairy lights */
+.lights{position:absolute;z-index:4;left:0;right:0;top:0;height:40px;display:flex;justify-content:space-between;padding:0 6px;pointer-events:none;border-top:3px solid #0f3b25}
+.lights i{display:block;width:12px;height:18px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;position:relative;animation:twinkle 1.8s ease-in-out infinite alternate}
+.lights i::before{content:"";position:absolute;left:3px;top:-4px;width:6px;height:5px;border-radius:2px;background:#0f3b25}
+.lights i:nth-child(odd){margin-top:9px}.lights i:nth-child(even){margin-top:3px}
+.lights i:nth-child(4n+1){background:#ffd23f;box-shadow:0 0 12px #ffd23f}
+.lights i:nth-child(4n+2){background:#4fd1ff;box-shadow:0 0 12px #4fd1ff;animation-delay:.45s}
+.lights i:nth-child(4n+3){background:#7dff8a;box-shadow:0 0 12px #7dff8a;animation-delay:.9s}
+.lights i:nth-child(4n){background:#ff7ad9;box-shadow:0 0 12px #ff7ad9;animation-delay:1.35s}
+@keyframes twinkle{to{opacity:.45;box-shadow:none}}
+/* falling snow */
+.snow{position:absolute;inset:0;z-index:1;pointer-events:none}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx,20px),110vh,0)}}
+@media(max-width:860px){.hero-in{grid-template-columns:minmax(0,1fr)}.hero-art{order:-1;max-width:420px;margin:0 auto;width:100%}.hero-art svg{max-height:240px}.hero-txt{padding-bottom:64px;text-align:center}.pills{justify-content:center}.hero .hello{margin-inline:auto}}
+
+/* ===== page body ===== */
+.page.roomy{max-width:1320px;padding-top:28px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.side{display:grid;gap:28px}
+@media(max-width:900px){.row{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){aside.side{position:sticky;top:20px}}
+.crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px;max-height:420px;overflow:auto}
+.person{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:8px 10px}
+.person b{display:block;font-size:15px;line-height:1.2;color:var(--ink)}.person .small{display:block;line-height:1.2}
+.empty{text-align:center;background:var(--soft);border-radius:14px;padding:22px 16px;margin-top:14px}
+.empty svg{width:120px;height:90px}
+.empty b{display:block;font-size:18px;margin-top:6px}
+.santa-card{margin-top:34px}.santa-card h2{padding-right:96px;min-height:40px}
+.santa{position:absolute;right:12px;top:-46px;width:100px;height:112px;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 4px 6px #0000002a)}
+.santa svg{width:100%;height:100%}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+.letter{margin-top:12px;background:#fffaf0;color:#3b2a10;border:2px dashed var(--gold);border-radius:14px;padding:16px 18px;white-space:pre-wrap;font-size:17px}
+.letter .sig{display:block;margin-top:10px;font-family:"Mountains of Christmas",cursive;font-size:22px;color:var(--red)}
+.rules{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.rules li{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 14px}
+.rules .em{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--card)}
+.how{margin-top:28px}
+.how h2.big{font-size:clamp(26px,3vw,34px);text-align:center;margin-bottom:18px;color:#fff;text-shadow:0 2px 0 #00000026}
+.how-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.how-grid{grid-template-columns:minmax(0,1fr)}}
+.how .card{text-align:center;padding:26px 22px}
+.badge{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;position:relative}
+.badge svg{width:46px;height:46px}
+.badge .n{position:absolute;right:-4px;top:-4px;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#3a2600;font-weight:800;display:grid;place-items:center;border:3px solid var(--card)}
+.how h3{font-size:20px;margin-bottom:6px}
+.how-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.how-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.how-grid.four{grid-template-columns:minmax(0,1fr)}}
+.how .card.done{box-shadow:0 0 0 3px #9fd2b3,0 10px 30px #00000014}.how .card.done .n{background:var(--green);color:#fff}
+.how p{margin:0;color:var(--mute)}
+
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);border-radius:14px;padding:6px;margin-bottom:22px}
+.choice button{border:0;background:transparent;color:var(--mute);min-height:52px;border-radius:10px;font-size:16px;padding:6px 10px;line-height:1.2}
+.pick{text-align:center;padding:6px 8px 4px;color:var(--mute)}.pick>b{display:block;font-size:20px;color:var(--ink);margin-bottom:4px}
+.pick.intro{padding:0 8px 18px}
+.choice:only-child{margin-bottom:0}
+#panel>.choice:only-child{background:none;padding:0;gap:12px}
+#panel>.choice:only-child button{position:relative;overflow:hidden;min-height:76px;font-size:19px;font-weight:800;color:#fff;border-radius:16px;border:0;box-shadow:0 5px 0 #0003,0 10px 22px #0002;transition:transform .15s}
+#panel>.choice:only-child #cJoin{background:linear-gradient(180deg,#e8253f,#b80d27);animation:glowJoin 2s ease-in-out infinite}
+#panel>.choice:only-child #cLogin{background:linear-gradient(180deg,#2f9a62,#1a6a42)}
+#panel>.choice:only-child button:hover{transform:translateY(-2px);filter:brightness(1.07)}
+#panel>.choice:only-child button:active{transform:translateY(2px);box-shadow:0 2px 0 #0003}
+#panel>.choice:only-child #cJoin::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,#fff0,#ffffff66,#fff0);animation:shine 2.8s ease-in-out infinite}
+@keyframes glowJoin{50%{box-shadow:0 5px 0 #0003,0 0 0 6px #ffd23f88,0 10px 26px #c8102e66}}
+@keyframes shine{0%,40%{left:-60%}100%{left:130%}}
+@media(max-width:520px){#panel>.choice:only-child{grid-template-columns:1fr}}
+.choice button[aria-selected=true]{background:var(--red);color:#fff;box-shadow:0 3px 0 var(--red2)}
+.choice button:not([aria-selected=true]):hover{background:var(--card);color:var(--ink)}
+@media(max-width:760px){.how .card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;text-align:left;padding:14px 16px;align-items:center}
+ .how .badge{width:60px;height:60px;margin:0;grid-row:span 2}.how .badge svg{width:34px;height:34px}.how .badge .n{width:24px;height:24px;font-size:13px}
+ .how h3{font-size:17px;margin:0}.how-grid{gap:12px}.how h2.big{font-size:24px;margin-bottom:12px}}
+.footnote{max-width:620px;margin:0 auto 16px;padding:12px 20px;border-radius:16px;background:#ffffffd9;box-shadow:0 4px 14px #1f4b7a1f;color:#24405f;font-weight:600;font-size:15px;line-height:1.5;text-wrap:balance}
+@media (prefers-color-scheme:dark){.footnote{color:#d6e6f7;background:#0d2244d9}}
+.hero .title{font-family:"Mountains of Christmas",cursive;font-weight:700;font-size:clamp(46px,6vw,84px);letter-spacing:.5px;line-height:1;text-shadow:0 3px 0 #6d0819,0 0 22px #ffd23f80,0 0 2px #ffd23f}
+.hero .title::after{content:"";display:block;width:min(260px,60%);height:8px;margin-top:14px;border-radius:99px;background:repeating-linear-gradient(-45deg,#fff 0 10px,#ffd23f 10px 20px);box-shadow:0 2px 0 #6d0819}
+@media(max-width:860px){.hero .title::after{margin-inline:auto}}
+.card h2,.how h2.big,.pick>b,.empty b{font-family:"Mountains of Christmas",cursive;font-weight:700;letter-spacing:.3px}
+.card h2{font-size:clamp(28px,2.6vw,34px);color:var(--red)}
+@media (prefers-color-scheme:dark){.card h2{color:#ff8a9a}}
+.how h2.big{font-size:clamp(34px,4vw,46px);text-shadow:0 2px 0 #1f4b7a55}
+.pick>b{font-size:30px;color:var(--red)}
+.how h3{font-family:"Mountains of Christmas",cursive;font-weight:700;font-size:24px;color:var(--red)}
+.quick-deliver{margin-top:22px;padding:16px 18px;border-radius:16px;background:#eef8f2;border:2px dashed #9fd2b3;display:grid;gap:6px;justify-items:start}
+.quick-deliver.top{margin:0 0 26px}
+.quick-deliver b{font-size:18px}.quick-deliver span{color:var(--mute)}
+.quick-deliver .pri{background:var(--green);border-color:var(--green);margin-top:6px}
+@media (prefers-color-scheme:dark){.quick-deliver{background:#173a2a}}
+select{appearance:auto;font-size:16px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.deliver,.arrived{margin-top:22px;padding:18px;border-radius:16px;background:#f2f8ff;border:2px dashed #9cc6ef}
+.deliver.done{background:#eef8f2;border-color:#9fd2b3}
+.arrived{margin:0 0 22px;background:#fff8e6;border-color:var(--gold);animation:pop .6s ease-out}
+.deliver h2,.arrived h2{font-size:clamp(26px,2.4vw,30px)}
+.pick-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:120px;border-radius:14px;background:var(--card);border:2px solid var(--line);cursor:pointer;font-weight:800;color:var(--blue);padding:12px;margin:0;text-align:center}
+.pick-photo:hover,.vh:focus-visible+label,.pick-photo:focus-within{border-color:var(--blue)}
+#gPhoto:focus-visible{outline:none}#gPhoto:focus-visible~*{outline:0}
+.pick-photo img,.gphoto{display:block;max-width:100%;max-height:340px;border-radius:12px;object-fit:contain;margin:0 auto}
+.gphoto.small{max-height:200px}
+.gnote{margin-top:12px;background:var(--card);border-radius:12px;padding:10px 14px;white-space:pre-wrap}
+.gnote b{display:block;font-size:13px;color:var(--mute)}
+@media (prefers-color-scheme:dark){.deliver{background:#16304f}.deliver.done{background:#173a2a}.arrived{background:#3a2e12}}
+.foot{text-align:center;padding:30px 0 90px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 70C160 30 300 40 420 62S700 100 860 60 1180 20 1300 48 1440 70 1440 70V120H0Z' fill='%23eef7ff'/%3E%3Cpath d='M0 92C200 66 380 80 560 96S900 112 1080 88 1360 70 1440 84V120H0Z' fill='%23ffffff'/%3E%3C/svg%3E") bottom/100% 110px no-repeat}
+@media (prefers-color-scheme:dark){.foot{filter:brightness(.92)}}.foot a{color:var(--ink);font-weight:700;background:var(--card);padding:10px 16px;border-radius:99px;text-decoration:none;display:inline-block}
+.sample{font-size:12px;color:var(--mute);font-style:italic}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var L=document.createElement('div');L.className='skyflakes';L.setAttribute('aria-hidden','true');
+  var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var n=window.innerWidth<600?30:75,h='';
+  for(var k=0;k<n;k++){
+    var dot=Math.random()<.35,z=dot?(5+Math.random()*7):(16+Math.random()*28),d=(11+Math.random()*16).toFixed(1);
+    h+='<span class="flake'+(dot?' dot':'')+'" style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+z.toFixed(0)+'px;height:'+z.toFixed(0)+'px;opacity:'+(.55+Math.random()*.45).toFixed(2)+
+      ';--sw:'+Math.round(15+Math.random()*45)+'px;'+(still?'top:'+(Math.random()*95).toFixed(1)+'%;animation:none':'animation-duration:'+d+'s;animation-delay:-'+(Math.random()*d).toFixed(1)+'s')+
+      '"><i style="animation-duration:'+(6+Math.random()*10).toFixed(1)+'s'+(Math.random()<.5?';animation-direction:reverse':'')+'"></i></span>'}
+  var G=[['#e0213d','#f2b632'],['#f2b632','#c8102e'],['#2f8a58','#f2b632'],['#3d7be0','#ffffff'],['#ffffff','#e0213d']];
+  var g=window.innerWidth<600?8:18;
+  for(var q=0;q<g;q++){
+    var c=G[q%G.length],gz=(28+Math.random()*20).toFixed(0),gd=(13+Math.random()*14).toFixed(1);
+    var svg='<svg viewBox="0 0 40 40"><rect x="6" y="15" width="28" height="22" rx="2.5" fill="'+c[0]+'" stroke="#00000014"/><rect x="4" y="11" width="32" height="7" rx="2" fill="'+c[0]+'" stroke="#00000022"/><rect x="17.5" y="11" width="5" height="26" fill="'+c[1]+'"/><path d="M20 11c-7-9-15-3-7 0zM20 11c7-9 15-3 7 0z" fill="'+c[1]+'"/></svg>';
+    h+='<span class="flake gift" style="left:'+(Math.random()*96).toFixed(1)+'%;width:'+gz+'px;height:'+gz+'px;--sw:'+Math.round(20+Math.random()*40)+'px;'+(still?'top:'+(Math.random()*95).toFixed(1)+'%;animation:none':'animation-duration:'+gd+'s;animation-delay:-'+(Math.random()*gd).toFixed(1)+'s')+
+      '"><i style="animation-duration:'+(1.6+Math.random()*1.6).toFixed(1)+'s">'+svg+'</i></span>'}
+  var SANTA='<svg viewBox="0 0 100 112"><path d="M16 46Q28 4 64 8Q86 11 89 36L84 46Z" fill="#c8102e"/><circle cx="89" cy="37" r="8" fill="#fff"/><ellipse cx="50" cy="63" rx="25" ry="21" fill="#f6c9a8"/><path d="M24 64Q20 102 50 108Q80 102 76 64Q70 80 60 76Q50 86 40 76Q30 80 24 64Z" fill="#fff"/><rect x="9" y="40" width="82" height="15" rx="7.5" fill="#fff"/><path d="M38 60q4-5 8 0M54 60q4-5 8 0" fill="none" stroke="#3a2a20" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="68" r="5" fill="#f08a8a" opacity=".6"/><circle cx="65" cy="68" r="5" fill="#f08a8a" opacity=".6"/><path d="M42 80Q50 92 58 80Z" fill="#8a1d2b"/><path d="M50 72Q40 64 30 73Q40 80 50 74Q60 80 70 73Q60 64 50 72Z" fill="#fff"/><circle cx="50" cy="68" r="5" fill="#ee9a7e"/></svg>';
+  var CANDY=[
+    '<svg viewBox="0 0 40 40"><path d="M25 37V14a7.5 7.5 0 0 0-15 0v2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M25 37V14a7.5 7.5 0 0 0-15 0v2" fill="none" stroke="#e0213d" stroke-width="6" stroke-dasharray="4 4"/></svg>',
+    '<svg viewBox="0 0 40 40"><path d="M11 20L2 13v14zM29 20l9-7v14z" fill="#f2b632"/><circle cx="20" cy="20" r="10" fill="#e0213d"/><path d="M14 13l12 14M11 19l9 10M20 11l9 10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    '<svg viewBox="0 0 40 40"><path d="M11 20L2 13v14zM29 20l9-7v14z" fill="#2f8a58"/><circle cx="20" cy="20" r="10" fill="#fff"/><path d="M14 13l12 14M11 19l9 10M20 11l9 10" stroke="#2f8a58" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    '<svg viewBox="0 0 40 40"><path d="M20 26v13" stroke="#d9c3a0" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="15" r="12" fill="#fff"/><path d="M20 15m-9 0a9 9 0 1 0 18 0a6.5 6.5 0 1 0-13 0a4 4 0 1 0 8 0" fill="none" stroke="#e0213d" stroke-width="3"/></svg>'];
+  function drop(cls,svg,n,min,max){for(var q=0;q<n;q++){var z=(min+Math.random()*(max-min)).toFixed(0),d=(12+Math.random()*14).toFixed(1);
+    h+='<span class="flake gift '+cls+'" style="left:'+(Math.random()*96).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;--sw:'+Math.round(20+Math.random()*40)+'px;'+(still?'top:'+(Math.random()*95).toFixed(1)+'%;animation:none':'animation-duration:'+d+'s;animation-delay:-'+(Math.random()*d).toFixed(1)+'s')+
+      '"><i style="animation-duration:'+(1.4+Math.random()*1.8).toFixed(1)+'s">'+(typeof svg==='function'?svg(q):svg)+'</i></span>'}}
+  var small=window.innerWidth<600;
+  drop('mini-santa',SANTA,small?3:7,30,46);
+  drop('candy',function(q){return CANDY[q%CANDY.length]},small?6:14,24,38);
+  L.innerHTML=h;document.body.insertBefore(L,document.body.firstChild)});
+</script>
+
+</head><body>
+<div id="splash" role="status" aria-live="polite"><img src="icons/icon-512.png" alt=""><p class="t">Secret Santa</p><p class="s">Ho ho ho… checking Santa's list</p></div>
+<div id="install" hidden><img src="icons/icon-192.png" alt=""><p id="installTxt"><b>Get the Secret Santa app</b>Add it to your home screen in one tap.</p><button id="installBtn">Install</button><button class="x" id="installX" aria-label="Not now">×</button></div>
+<header class="hero">
+  <div class="lights" id="lights"></div>
+  <div class="snow" id="snow"></div>
+  <div class="hero-in">
+    <div class="hero-txt">
+      <p class="kicker">🎄 You're invited to the office gift swap</p>
+      <h1 class="title" id="evName">Office Secret Santa</h1>
+      <p class="hello" id="hello">Sign up, tell your Secret Santa what you'd love, and get ready for some festive surprises!</p>
+      <div class="pills" id="facts"></div>
+      <div id="count"></div>
+    </div>
+    <div class="hero-art"><svg viewBox="0 0 640 350" aria-hidden="true">
+    <defs><radialGradient id="moonG"><stop offset="0" stop-color="#fffaf2"/><stop offset=".6" stop-color="#ffeef1" stop-opacity=".95"/><stop offset="1" stop-color="#ffe3e8" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="470" cy="176" r="178" fill="url(#moonG)"/>
+    <g transform="translate(-26 0)">
+    <circle class="glow" cx="220" cy="36" r="34" fill="#ffd23f" opacity=".35"/>
+    <rect x="207" y="276" width="26" height="34" rx="3" fill="#7a4a24"/>
+    <path d="M220 118L346 282Q220 304 94 282Z" fill="#185c3b"/>
+    <path d="M220 78L314 212Q220 232 126 212Z" fill="#23744a"/>
+    <path d="M220 40L282 142Q220 158 158 142Z" fill="#2f8a58"/>
+    <path d="M160 142Q222 176 282 130M128 212Q222 250 314 200M100 280Q222 304 342 272" fill="none" stroke="#f2b632" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="196" cy="104" r="8" fill="#f2b632"/><circle cx="193.5" cy="101.5" r="2.2" fill="#fff" opacity=".75"/><circle cx="246" cy="118" r="8" fill="#fff"/><circle cx="243.5" cy="115.5" r="2.2" fill="#fff" opacity=".75"/><circle cx="176" cy="170" r="8" fill="#3d7be0"/><circle cx="173.5" cy="167.5" r="2.2" fill="#fff" opacity=".75"/><circle cx="226" cy="186" r="8" fill="#f2b632"/><circle cx="223.5" cy="183.5" r="2.2" fill="#fff" opacity=".75"/><circle cx="268" cy="164" r="8" fill="#e0213d"/><circle cx="265.5" cy="161.5" r="2.2" fill="#fff" opacity=".75"/><circle cx="150" cy="236" r="8" fill="#f2b632"/><circle cx="147.5" cy="233.5" r="2.2" fill="#fff" opacity=".75"/><circle cx="198" cy="254" r="8" fill="#e0213d"/><circle cx="195.5" cy="251.5" r="2.2" fill="#fff" opacity=".75"/><circle cx="252" cy="248" r="8" fill="#3d7be0"/><circle cx="249.5" cy="245.5" r="2.2" fill="#fff" opacity=".75"/><circle cx="296" cy="232" r="8" fill="#fff"/><circle cx="293.5" cy="229.5" r="2.2" fill="#fff" opacity=".75"/><circle cx="224" cy="132" r="8" fill="#e0213d"/><circle cx="221.5" cy="129.5" r="2.2" fill="#fff" opacity=".75"/>
+    <polygon points="220,14 225.3,28.7 240.9,29.2 228.6,38.8 232.9,53.8 220,45 207.1,53.8 211.4,38.8 199.1,29.2 214.7,28.7" fill="#ffd23f" stroke="#e0a400" stroke-width="2"/>
+    </g>
+    <ellipse cx="320" cy="330" rx="330" ry="28" fill="#ffffff"/>
+    <g><rect x="40" y="278" width="56" height="44" rx="3" fill="#e0213d"/>
+    <rect x="37" y="272" width="62" height="12" rx="3" fill="#e0213d" opacity=".85"/>
+    <rect x="63" y="272" width="10" height="50" fill="#f2b632"/>
+    <path d="M68 272c-12-13-24-4-12 2zM68 272c12-13 24-4 12 2z" fill="#f2b632"/></g><g><rect x="102" y="294" width="40" height="28" rx="3" fill="#3d7be0"/>
+    <rect x="99" y="288" width="46" height="12" rx="3" fill="#3d7be0" opacity=".85"/>
+    <rect x="117" y="288" width="10" height="34" fill="#ffffff"/>
+    <path d="M122 288c-12-13-24-4-12 2zM122 288c12-13 24-4 12 2z" fill="#ffffff"/></g><g><rect x="262" y="284" width="46" height="38" rx="3" fill="#f2b632"/>
+    <rect x="259" y="278" width="52" height="12" rx="3" fill="#f2b632" opacity=".85"/>
+    <rect x="280" y="278" width="10" height="44" fill="#c8102e"/>
+    <path d="M285 278c-12-13-24-4-12 2zM285 278c12-13 24-4 12 2z" fill="#c8102e"/></g>
+    <g transform="translate(316 70)">
+    <ellipse cx="90" cy="262" rx="72" ry="8" fill="#000" opacity=".13"/>
+    <g class="santa-big">
+      <rect x="48" y="222" width="28" height="26" fill="#b30f27" stroke="#6d0819" stroke-width="2.5"/><rect x="104" y="222" width="28" height="26" fill="#b30f27" stroke="#6d0819" stroke-width="2.5"/>
+      <rect x="34" y="240" width="46" height="20" rx="10" fill="#222"/><rect x="100" y="240" width="46" height="20" rx="10" fill="#222"/>
+      <path d="M44 142Q12 172 40 198" fill="none" stroke="#6d0819" stroke-width="29" stroke-linecap="round"/><path d="M44 142Q12 172 40 198" fill="none" stroke="#d7142f" stroke-width="23" stroke-linecap="round"/>
+      <path d="M28 160Q18 236 90 240Q162 236 152 160Q146 116 90 114Q34 116 28 160Z" fill="#d7142f" stroke="#6d0819" stroke-width="3"/>
+      <path d="M120 122Q150 140 150 176Q150 222 112 236Q140 200 136 160Q134 136 120 122Z" fill="#b30f27" opacity=".85"/>
+      <path d="M40 140Q46 124 62 120" fill="none" stroke="#ff6b80" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+      <rect x="82" y="150" width="16" height="78" fill="#fff"/>
+      <rect x="26" y="186" width="128" height="16" fill="#222"/><rect x="76" y="182" width="28" height="24" rx="4" fill="none" stroke="#f2b632" stroke-width="5"/>
+      <path d="M26 214Q90 236 154 214L156 230Q90 254 24 230Z" fill="#fff" stroke="#d6dee8" stroke-width="2"/>
+      <ellipse cx="34" cy="186" rx="13" ry="7" fill="#fff" stroke="#d6dee8" stroke-width="1.5" transform="rotate(-40 34 186)"/>
+      <circle cx="44" cy="198" r="12" fill="#1d6b45" stroke="#0f3b25" stroke-width="2"/>
+      <g class="wave-arm">
+        <path d="M146 142Q184 118 176 78" fill="none" stroke="#6d0819" stroke-width="29" stroke-linecap="round"/><path d="M146 142Q184 118 176 78" fill="none" stroke="#d7142f" stroke-width="23" stroke-linecap="round"/>
+        <ellipse cx="176" cy="84" rx="15" ry="7.5" fill="#fff" stroke="#d6dee8" stroke-width="1.5"/>
+        <circle cx="176" cy="66" r="13" fill="#1d6b45" stroke="#0f3b25" stroke-width="2"/><circle cx="164" cy="60" r="5.5" fill="#1d6b45" stroke="#0f3b25" stroke-width="2"/></g>
+      <circle cx="60" cy="82" r="7" fill="#f3bf9c"/><circle cx="120" cy="82" r="7" fill="#f3bf9c"/>
+      <circle cx="90" cy="80" r="30" fill="#f8cfb0"/>
+      <path d="M48 92Q40 150 70 166Q90 178 110 166Q140 150 132 92Q124 110 108 106Q90 116 72 106Q56 110 48 92Z" fill="#fff" stroke="#d6dee8" stroke-width="2"/>
+      <circle cx="56" cy="126" r="12" fill="#fff"/><circle cx="124" cy="126" r="12" fill="#fff"/><circle cx="72" cy="152" r="14" fill="#fff"/><circle cx="108" cy="152" r="14" fill="#fff"/><circle cx="90" cy="163" r="15" fill="#fff"/>
+      <path d="M78 104Q90 129 102 104Z" fill="#7a1622"/><ellipse cx="90" cy="117" rx="6" ry="3.5" fill="#e0525f"/><path d="M80 105.5h20" stroke="#fff" stroke-width="3"/>
+      <path d="M90 96Q76 86 60 99Q76 110 90 101Q104 110 120 99Q104 86 90 96Z" fill="#fff" stroke="#d6dee8" stroke-width="1.5"/>
+      <circle cx="70" cy="89" r="7" fill="#f08a8a" opacity=".6"/><circle cx="110" cy="89" r="7" fill="#f08a8a" opacity=".6"/>
+      <circle cx="90" cy="90" r="7.5" fill="#ee9a7e"/><circle cx="87.5" cy="87.5" r="2" fill="#fff" opacity=".7"/>
+      <path d="M74 77q6-8 12 0M94 77q6-8 12 0" fill="none" stroke="#3a2a20" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M71 67q9-7 18-2M91 65q9-5 18 2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+      <path d="M58 58C60 22 98 2 128 18C146 28 156 46 160 66L142 60L124 58Z" fill="#d7142f" stroke="#6d0819" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M128 18C146 28 156 46 160 66" fill="none" stroke="#b30f27" stroke-width="4"/>
+      <rect x="52" y="48" width="80" height="18" rx="9" fill="#fff" stroke="#d6dee8" stroke-width="2"/>
+      <circle cx="160" cy="70" r="10" fill="#fff" stroke="#d6dee8" stroke-width="2"/>
+    </g>
+    <g class="hoho"><path d="M52 -14l10 28 12-28z" fill="#fff" stroke="#c8102e" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="-22" y="-56" width="116" height="44" rx="22" fill="#fff" stroke="#c8102e" stroke-width="2.5"/><path d="M54 -13.5h18" stroke="#fff" stroke-width="4"/>
+      <text x="36" y="-26" text-anchor="middle" font-family="Mountains of Christmas, Georgia, serif" font-size="22" font-weight="700" fill="#c8102e">Ho ho ho!</text></g></g><g transform="translate(570 14)">
+      <ellipse cx="0" cy="317" rx="34" ry="6" fill="#000" opacity=".12"/>
+      <line x1="-22" y1="270" x2="-48" y2="250" stroke="#7a4a24" stroke-width="4" stroke-linecap="round"/><line x1="22" y1="270" x2="46" y2="248" stroke="#7a4a24" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="0" cy="290" r="28" fill="#fff" stroke="#b9c7d6" stroke-width="2.5"/><circle cx="0" cy="247" r="19" fill="#fff" stroke="#b9c7d6" stroke-width="2.5"/>
+      <rect x="-16" y="226" width="32" height="6" rx="2" fill="#222"/><rect x="-11" y="206" width="22" height="22" rx="2" fill="#222"/><rect x="-11" y="219" width="22" height="5" fill="#e0213d"/>
+      <circle cx="-6" cy="243" r="2.3" fill="#222"/><circle cx="6" cy="243" r="2.3" fill="#222"/><path d="M0 249l16 4-16 3z" fill="#f28c28"/>
+      <path d="M-7 255q7 5 14 0" fill="none" stroke="#222" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M-18 261q18 9 36 0v8q-18 8-36 0z" fill="#e0213d"/><path d="M7 266l5 18h7l-5-18z" fill="#b00d27"/>
+      <circle cx="0" cy="282" r="2.6" fill="#222"/><circle cx="0" cy="295" r="2.6" fill="#222"/></g>
+  </svg></div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C120 6 240 6 360 22S600 44 720 30 960 4 1080 14 1320 40 1440 22V46H0Z" style="fill:var(--bg)"/></svg>
+</header>
+
+<main class="page roomy">
+  <section class="how" style="margin-top:0;margin-bottom:28px">
+    <h2 class="big" id="howH">How it works</h2>
+    <div class="how-grid" id="howGrid">
+      <div class="card"><div class="badge" style="background:#fde3e7"><svg viewBox="0 0 48 48"><rect x="6" y="18" width="36" height="26" rx="3" fill="#e0213d"/><rect x="4" y="12" width="40" height="9" rx="3" fill="#c8102e"/><rect x="21" y="12" width="6" height="32" fill="#f2b632"/><path d="M24 12c-8-9-16-3-8 1zM24 12c8-9 16-3 8 1z" fill="#f2b632"/></svg><span class="n">1</span></div>
+        <h3>Join the fun</h3><p>Add your name, department, email and a few likes and dislikes. You'll get a personal code.</p></div>
+      <div class="card"><div class="badge" style="background:#e1f3e8"><svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="20" fill="#fff" stroke="#c8102e" stroke-width="2"/><path d="M24 26L24 8A18 18 0 0 1 39.59 17Z" fill="#e0213d"/><path d="M24 26L39.59 17A18 18 0 0 1 39.59 35Z" fill="#f2b632"/><path d="M24 26L39.59 35A18 18 0 0 1 24 44Z" fill="#2f8a58"/><path d="M24 26L24 44A18 18 0 0 1 8.41 35Z" fill="#e0213d"/><path d="M24 26L8.41 35A18 18 0 0 1 8.41 17Z" fill="#f2b632"/><path d="M24 26L8.41 17A18 18 0 0 1 24 8Z" fill="#2f8a58"/><circle cx="24" cy="26" r="4" fill="#fff" stroke="#c8102e" stroke-width="2"/><path d="M19 2h10l-5 8z" fill="#1d6b45"/></svg><span class="n">2</span></div>
+        <h3>The wheel spins</h3><p>Once everyone has joined, Santa's wheel spins and matches everyone anonymously. Nobody knows who has who!</p></div>
+      <div class="card"><div class="badge" style="background:#fff3d6"><svg viewBox="0 0 48 48"><rect x="8" y="22" width="32" height="22" rx="3" fill="#f2b632"/><rect x="21" y="22" width="6" height="22" fill="#c8102e"/><g transform="rotate(-18 10 14)"><rect x="6" y="10" width="36" height="8" rx="3" fill="#dca31c"/></g><path d="M18 6l2 4M30 4l-1 5M38 10l-4 3" stroke="#e0213d" stroke-width="3" stroke-linecap="round"/></svg><span class="n">3</span></div>
+        <h3>Unwrap your match</h3><p>Check your email or come back here with your code to see who you're surprising.</p></div>
+    </div>
+  </section>
+  <div class="row">
+    <div class="side">
+    <section class="card top">
+      <div class="pick intro" id="intro" hidden><b>Ready to join the fun? 🎄</b><span>Choose <b>Join the Secret Santa</b> to sign up, or <b>See my match</b> if you've already joined.</span></div>
+      <div class="steps" id="steps"></div>
+      <div id="panel" style="margin-top:22px"><h2>Loading…</h2></div>
+    </section>
+      <section class="card"><h2 id="whoH">Who's in</h2><div id="crowd"></div></section>
+    </div>
+    <aside class="side">
+      <section class="card santa-card" id="msgCard" hidden><div class="santa" aria-hidden="true"><svg viewBox="0 0 100 112"><path d="M16 46Q28 4 64 8Q86 11 89 36L84 46Z" fill="#c8102e"/><path d="M64 8Q80 10 86 28" fill="none" stroke="#a10c24" stroke-width="3" stroke-linecap="round"/><circle cx="89" cy="37" r="8" fill="#fff" stroke="#e4e9ee" stroke-width="2"/><ellipse cx="50" cy="63" rx="25" ry="21" fill="#f6c9a8"/><path d="M24 64Q20 102 50 108Q80 102 76 64Q70 80 60 76Q50 86 40 76Q30 80 24 64Z" fill="#fff" stroke="#e4e9ee" stroke-width="2"/><rect x="9" y="40" width="82" height="15" rx="7.5" fill="#fff" stroke="#e4e9ee" stroke-width="2"/><path d="M36 54q5-3 9 0M55 54q5-3 9 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><ellipse cx="41" cy="60" rx="2.6" ry="3.2" fill="#3a2a20"/><ellipse cx="59" cy="60" rx="2.6" ry="3.2" fill="#3a2a20"/><circle cx="35" cy="68" r="5" fill="#f08a8a" opacity=".55"/><circle cx="65" cy="68" r="5" fill="#f08a8a" opacity=".55"/><ellipse cx="50" cy="81" rx="5" ry="3.5" fill="#b3404a"/><path d="M50 72Q40 64 30 73Q40 80 50 74Q60 80 70 73Q60 64 50 72Z" fill="#fff" stroke="#e4e9ee" stroke-width="1.5"/><circle cx="50" cy="68" r="5.5" fill="#ee9a7e"/></svg></div><h2 id="noteTitle">Special briefing from Santa</h2><div class="letter"><span id="note"></span><span class="sig" id="sig"></span></div></section>
+      <section class="card"><h2>Secret Santa golden rules</h2>
+        <ul class="rules">
+          <li><span class="em">🤫</span><span><b>Keep it secret.</b> Don't tell anyone who you drew — not even your desk neighbour.</span></li>
+          <li><span class="em">💶</span><span><b>Stick to the budget</b> <span id="ruleBudget"></span>so everyone's gifts feel fair.</span></li>
+          <li><span class="em">📝</span><span><b>Read their wish list.</b> Their likes and dislikes are there to help you.</span></li>
+          <li><span class="em">🏷️</span><span><b>Label your gift</b> with their name (not yours!) before the exchange.</span></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+</main>
+<div class="foot"><p class="footnote" id="footNote" hidden></p><a href="https://script.google.com/macros/s/AKfycby9DPDzVACG5_-1liO9S2ElpVBHJmQvl__Olov31Vtd5QH97el_2hRzXs-VWrkEcq6yQQ/exec?page=admin">🔒 Organiser login</a></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API_URL="https://script.google.com/macros/s/AKfycby9DPDzVACG5_-1liO9S2ElpVBHJmQvl__Olov31Vtd5QH97el_2hRzXs-VWrkEcq6yQQ/exec";
+const run=async(fn,...args)=>{let r;
+  try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})}
+  catch(e){window.__ssReady&&window.__ssReady();throw new Error(navigator.onLine===false?"You're offline. Connect to the internet and try again.":"Couldn't reach Santa's server. Check your connection and try again.")}
+  let j;try{j=await r.json()}catch(e){window.__ssReady&&window.__ssReady();throw new Error("Santa's server sent an unexpected reply. Please try again in a minute, or tell the organiser.")}
+  window.__ssReady&&window.__ssReady();
+  if(!j.ok)throw new Error(j.error||'Something went wrong');return j.data};
+const errText=e=>(e&&e.message?e.message:String(e)).replace(/^Exception:\s*/,'');
+const fmtDate=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return d||'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'long'})};
+const store={get(){try{return JSON.parse(localStorage.getItem('ss_me')||'null')}catch(e){return null}},set(v){try{v?localStorage.setItem('ss_me',JSON.stringify(v)):localStorage.removeItem('ss_me')}catch(e){}}};
+const COLORS=['#c8102e','#1d6b45','#1f5fd6','#d9822b','#7b3fa0','#0f8a8a','#b5487a'];
+const colour=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+const initials=s=>String(s).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+const chips=(s,cls)=>{const easy=/^\s*(nothing|none|no\b|n\/a|anything)/i.test(String(s||''));if(easy)cls='';const a=(easy?[String(s).trim()]:String(s||'').split(/[,;\n]+/)).map(x=>x.trim()).filter(Boolean);return a.length?`<div class="chips">${a.map(x=>`<span class="chip ${cls||''}">${esc(x)}</span>`).join('')}</div>`:'<span class="small">Nothing listed</span>'};
+const IC={
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-2-5-7-5-7-2s4 2 7 2c3 0 7 1 7-2s-5-3-7 2"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>'};
+
+(function deco(){const L=$('#lights'),n=Math.max(14,Math.round(window.innerWidth/38));L.innerHTML='<i></i>'.repeat(n);
+  const S=$('#snow');let h='';for(let i=0;i<40;i++){const z=2+Math.random()*5;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;animation-duration:${(7+Math.random()*9).toFixed(1)}s;animation-delay:-${(Math.random()*14).toFixed(1)}s;--dx:${Math.round(Math.random()*60-30)}px;opacity:${(.5+Math.random()*.5).toFixed(2)}"></i>`}S.innerHTML=h})();
+let replacing=false,pendingPhoto=null;
+let info=null,session=store.get(),data=null,mode='choose',unwrapped=false,editing=false,justJoined=null;
+const panel=$('#panel');
+
+function daysTo(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return null;const [y,m,dd]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,dd)-t)/864e5)}
+let howPre=null;
+// "How it works" follows the stage: before the draw = how to join; after = what to do now
+function renderHow(){
+  const grid=$('#howGrid');if(howPre===null)howPre=grid.innerHTML;
+  if(!info.drawn){$('#howH').textContent='How it works';grid.className='how-grid';grid.innerHTML=howPre;return}
+  const sd=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})};
+  const drop=sd(info.dropDate)||sd(info.exchangeDate),ex=sd(info.exchangeDate);
+  const cards=[
+    ['done','#e1f3e8','<svg viewBox="0 0 48 48"><rect x="5" y="12" width="38" height="26" rx="4" fill="#fff" stroke="#1d6b45" stroke-width="2.5"/><path d="M6 14l18 13 18-13" fill="none" stroke="#1d6b45" stroke-width="2.5"/><circle cx="38" cy="34" r="9" fill="#1d6b45"/><path d="M34 34l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      'Your match is here ✅','Matches have been sent! Check your email, or open <b>See my match</b> to unwrap who you\'re surprising.'],
+    ['','#fde3e7','<svg viewBox="0 0 48 48"><path d="M10 16h28l-3 26H13z" fill="#e0213d"/><path d="M18 18v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#7a0a1d" stroke-width="3" stroke-linecap="round"/><rect x="20" y="24" width="8" height="8" rx="1.5" fill="#f2b632"/></svg>',
+      'Buy &amp; bring your gift',`Pick something from their wish list${info.budget?` within <b>${esc(info.budget)}</b>`:''}, wrap it, label it with their name and leave it on the special landing table${drop?` by <b>${esc(drop)}</b>`:''}.`],
+    ['','#e3f1ff','<svg viewBox="0 0 48 48"><rect x="5" y="14" width="38" height="26" rx="5" fill="#1f5fd6"/><path d="M17 14l3-5h8l3 5" fill="#1f5fd6"/><circle cx="24" cy="27" r="8" fill="#fff"/><circle cx="24" cy="27" r="4.5" fill="#7aa7ff"/><circle cx="37" cy="19" r="2" fill="#ffd23f"/></svg>',
+      'Snap a photo &amp; leave a note','Take a photo of your gift on the table and add an anonymous message. Use <b>Confirm gift delivery</b>, and your giftee gets an email that their Santa delivered. 🤫'],
+    ['','#fff3d6','<svg viewBox="0 0 48 48"><path d="M24 5l12 18h-6l9 13H9l9-13h-6z" fill="#2f8a58"/><rect x="21" y="36" width="6" height="7" fill="#7a4a24"/><circle cx="20" cy="22" r="2.2" fill="#e0213d"/><circle cx="29" cy="29" r="2.2" fill="#f2b632"/><circle cx="24" cy="15" r="2" fill="#fff"/><path d="M24 1l1.5 3 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4z" fill="#ffd23f"/></svg>',
+      'Unwrap together 🎉',`${ex?`Gifts are exchanged before <b>${esc(ex)}</b>. Open`:'Open'} yours and enjoy the fun part: guessing who your Secret Santa was!`]];
+  $('#howH').textContent='What happens now 🎄';grid.className='how-grid four';
+  grid.innerHTML=cards.map((c,k)=>`<div class="card ${c[0]}"><div class="badge" style="background:${c[1]}">${c[2]}<span class="n">${c[0]==='done'?'✓':k+1}</span></div><h3>${c[3]}</h3><p>${c[4]}</p></div>`).join('')}
+
+function renderSide(){
+  renderHow();
+  $('#evName').textContent=info.event||'Office Secret Santa';document.title=info.event||'Office Secret Santa';
+  $('#hello').textContent=data?`Hello ${data.profile.name}! ${info.drawn?'Your match is waiting for you below 🎁':''+(info.checking?'You\'re on the list — matches are coming soon!':'You\'re on the list — names haven\'t been drawn yet.')}`:info.drawn?'Matches are out! Buy your gift, place it on the table and confirm your delivery with a photo 🎁':info.checking?'Sign-ups are closed: Santa is checking the matches. They\'ll be out very soon! 🎅':'Sign up, tell your Secret Santa what you\'d love, and get ready for some festive surprises!';
+  const f=[[IC.cal,'Gifts exchange before',fmtDate(info.exchangeDate)],[IC.gift,'Budget',info.budget],[IC.clock,'Sign up by',info.drawn?'':info.deadline],[IC.star,'Status',info.drawn?'Names drawn!':info.checking?'Matches being checked':`${info.roster.length} joined so far`]].filter(x=>x[2]);
+  $('#facts').innerHTML=f.map(([i,k,v])=>`<div class="pill">${i}<span><small>${esc(k)}</small>${esc(v)}</span></div>`).join('');
+  const dl=daysTo(info.exchangeDate);
+  $('#count').innerHTML=dl==null||dl<0?'':dl===0?'<div class="count">🎁 Last day to exchange gifts!</div>':`<div class="count"><b>${dl}</b>${dl===1?'day':'days'} left to exchange gifts</div>`;
+  $('#msgCard').hidden=!info.message;$('#note').textContent=info.message||'';$('#noteTitle').textContent=info.noteTitle||'Special briefing from Santa';$('#sig').textContent=info.signature||'';$('#sig').hidden=!info.signature;
+  $('#footNote').textContent=info.footer||'';$('#footNote').hidden=!info.footer;
+  $('#ruleBudget').textContent=info.budget?`(${info.budget}) `:'';
+  $('#whoH').textContent=`Who's in · ${info.roster.length}`;
+  $('#crowd').innerHTML=info.roster.length?`<div class="crowd">${info.roster.map(r=>`<div class="person"><span class="av" style="background:${colour(r.name)}">${esc(initials(r.name))}</span><span><b>${esc(r.name)}</b><span class="small">${esc(r.dept)}</span></span></div>`).join('')}</div>`
+    :`<div class="empty"><svg viewBox="0 0 120 90"><path d="M14 52h78q14 0 18-14" fill="none" stroke="#7a4a24" stroke-width="5" stroke-linecap="round"/><path d="M22 52q0-26 26-26h34q8 0 8 10v16z" fill="#e0213d"/><path d="M22 52v10h70" fill="none" stroke="#f2b632" stroke-width="5" stroke-linecap="round"/><rect x="50" y="10" width="20" height="18" rx="2" fill="#3d7be0"/><rect x="58" y="10" width="4" height="18" fill="#fff"/><rect x="34" y="14" width="16" height="14" rx="2" fill="#f2b632"/></svg><b>Santa's sleigh is empty!</b><span class="small">Be the first to join the gift swap.</span></div>`;
+  const joined=!!(data||justJoined),drawn=info.drawn,seen=drawn&&unwrapped&&data&&data.match;
+  const sd=d=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+  const dd=daysTo(info.deadline);
+  const b1=info.drawn||info.checking?'Closed':dd==null?(info.deadline?'By '+info.deadline:''):dd>1?`${dd} days left`:dd===1?'1 day left':dd===0?'Last day today!':'Closed';
+  const b2=sd(info.drawDate)?'On '+sd(info.drawDate):'';
+  const b3=sd(info.drawDate)&&sd(info.dropDate)?`${sd(info.drawDate)} – ${sd(info.dropDate)}`:sd(info.drawDate)?'From '+sd(info.drawDate):'';
+  const b4=sd(info.dropDate)?'Before '+sd(info.dropDate):'';
+  const past=d=>{const n=daysTo(d);return n!=null&&n<0};
+  const st=[['Join the gift swap',joined,b1],['Santa\'s wheel spins — secret matches made ✨',drawn,b2],['Unwrap your match',seen,b3],['Place your gift on the special landing table 🎁',!!(data&&data.delivery)||past(info.exchangeDate||info.dropDate)&&drawn,b4]];
+  const now=st.findIndex(s=>!s[1]);
+  $('#steps').innerHTML=st.map((s,i)=>`<div class="step ${s[1]?'done':i===now?'now':''}"><span class="ic">${s[1]?'✓':i+1}</span><span class="sl">${esc(s[0])}</span>${s[2]?`<span class="when${i===0&&dd!=null&&dd>=0&&dd<=3&&!info.drawn&&!info.checking?' soon':''}">${esc(s[2])}</span>`:''}</div>`).join('')}
+
+function profileFields(p){p=p||{};return `
+  <p class="small req-note">All fields are required <span class="req">✱</span></p>
+  <div class="two"><div><label for="pName">Your name <span class="req">✱</span></label><input type="text" id="pName" maxlength="60" autocomplete="name" placeholder="e.g. Anna Berzina" value="${esc(p.name)}"></div>
+  <div><label for="pDept">Department <span class="req">✱</span></label><input type="text" id="pDept" maxlength="60" placeholder="e.g. Operations" value="${esc(p.dept)}"></div></div>
+  <label for="pEmail">Email ID <span class="req">✱</span></label><input type="email" id="pEmail" maxlength="100" autocomplete="email" placeholder="e.g. anna.berzina@gmail.com" value="${esc(p.email)}">
+  <label for="pLikes">🎁 Things I'd love <span class="req">✱</span></label><textarea id="pLikes" maxlength="400" placeholder="Dark chocolate, house plants, crime novels, good coffee">${esc(p.likes)}</textarea>
+  <label for="pDis">🚫 Please no… <span class="req">✱</span></label><textarea id="pDis" maxlength="400" placeholder="Scented candles, mugs (I have too many!) — or write: Nothing, surprise me!">${esc(p.dislikes)}</textarea>
+  <p class="small" style="margin:8px 0 0">Separate items with commas. Your Secret Santa sees your details; everyone else sees only your name and department.</p>`}
+const readFields=()=>({name:$('#pName').value,dept:$('#pDept').value,email:$('#pEmail').value,likes:$('#pLikes').value,dislikes:$('#pDis').value});
+// all fields are mandatory: highlight every missing one and jump to the first
+function checkFields(msgEl){
+  const rules=[['#pName',v=>v.trim(),'Please add your name.'],['#pDept',v=>v.trim(),'Please add your department.'],
+    ['#pEmail',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),'Please add a valid email address.'],
+    ['#pLikes',v=>v.trim(),'Please tell your Secret Santa at least one thing you\'d love.'],
+    ['#pDis',v=>v.trim(),'Please fill in "Please no…" (or write "Nothing, surprise me!").']];
+  let first=null;
+  rules.forEach(([sel,ok,msg])=>{const el=$(sel),bad=!ok(el.value);el.classList.toggle('bad',bad);el.setAttribute('aria-invalid',bad);
+    if(bad&&!first)first=[el,msg];el.oninput=()=>{if(ok(el.value)){el.classList.remove('bad');el.setAttribute('aria-invalid','false')}}});
+  if(first){msgEl.className='msg err';msgEl.textContent=first[1];first[0].focus();first[0].scrollIntoView({behavior:'smooth',block:'center'});return false}
+  return true}
+
+function render(){if(!info)return;renderSide();$('#intro').hidden=true;
+  if(justJoined)return renderJoined();
+  if(data)return renderMine();
+  return mode==='deliver'?renderPubDeliver():mode==='login'?renderLogin():mode==='join'?renderJoin():renderChoose()}
+function renderChoose(){
+  if(info.drawn||info.checking){mode='login';return info.drawn?renderLogin():renderJoin()}
+  panel.innerHTML=toggle('');$('#intro').hidden=false;
+  bindToggle()}
+
+const toggle=t=>info.drawn||info.checking?'':`<div class="choice" role="tablist"><button role="tab" id="cJoin" aria-selected="${t==='join'}">🎁 Join the Secret Santa</button><button role="tab" id="cLogin" aria-selected="${t==='login'}">🔑 Already joined? See my match</button></div>`;
+function bindToggle(){const a=$('#cJoin'),b=$('#cLogin');if(a)a.onclick=()=>{mode='join';render()};if(b)b.onclick=()=>{mode='login';render()}}
+function renderJoin(){
+  if(info.drawn){mode='login';return renderLogin()}
+  if(info.checking){panel.innerHTML=`<h2>Sign-ups are closed 🎅</h2><p>The organiser is checking the matches right now. If you've joined, your match will be ready very soon.</p><hr><button class="wide" id="toLogin">Already joined? See my profile <span>›</span></button>`;$('#toLogin').onclick=()=>{mode='login';render()};return}
+  panel.innerHTML=`${toggle('join')}<h2>Join the Secret Santa 🎄</h2>
+    <form id="jf" novalidate>${profileFields()}
+    <div class="actions"><button class="pri" type="submit" id="jBtn">Join the gift swap</button><span class="msg" id="jMsg" role="status"></span></div></form>`;
+  bindToggle();
+  $('#jf').addEventListener('submit',async e=>{e.preventDefault();const m=$('#jMsg'),b=$('#jBtn'),v=readFields();
+    if(!checkFields(m))return;
+    b.disabled=true;m.className='msg';m.textContent='Joining…';
+    try{const r=await run('join',v);session={email:v.email.trim().toLowerCase(),code:r.code};store.set(session);justJoined=r;await refreshInfo();render()}
+    catch(err){m.className='msg err';m.textContent=errText(err);b.disabled=false}})}
+
+function renderJoined(){const r=justJoined;
+  panel.innerHTML=`<div style="text-align:center"><h2>You're in, ${esc(r.name)}! 🎉</h2>
+    <p>This is your personal code. Keep it — you'll need it to see your match after the draw.</p>
+    <div class="code">${esc(r.code)}</div>
+    <p class="small">${r.emailed?'📧 We\'ve also emailed it to you.':'Write it down or take a screenshot — we couldn\'t email it this time.'}</p>
+    <div class="actions" style="justify-content:center"><button class="pri" id="goMine">Go to my profile</button></div></div>`;
+  $('#goMine').onclick=()=>{justJoined=null;loadMine()}}
+
+function renderLogin(msg){
+  panel.innerHTML=`${toggle('login')}${info.drawn?'<div class="quick-deliver top"><b>📦 Gift already on the table?</b><span>Confirm your delivery with a photo, no code needed.</span><button class="pri" id="toDeliver">Confirm gift delivery</button></div>':''}<h2>See my match 🎅</h2><p class="small" style="margin:4px 0 0">Enter the email you joined with and your personal code.</p>
+    <form id="lf" novalidate><label for="lEmail">Email ID</label><input type="email" id="lEmail" autocomplete="email" value="${esc(session?session.email:'')}">
+    <label for="lCode">Personal code</label><input type="text" id="lCode" autocomplete="off" maxlength="12" placeholder="e.g. K7P2QX" style="text-transform:uppercase;letter-spacing:3px" value="${esc(session?session.code:'')}">
+    <div class="actions"><button class="pri" type="submit" id="lBtn">Open</button><span class="msg err" id="lMsg" role="status">${esc(msg||'')}</span></div></form>`;
+  bindToggle();
+  const td=$('#toDeliver');if(td)td.onclick=()=>{mode='deliver';pub={pair:null,photo:null,done:null};render()};
+  $('#lf').addEventListener('submit',e=>{e.preventDefault();session={email:$('#lEmail').value.trim().toLowerCase(),code:$('#lCode').value.trim().toUpperCase()};loadMine()})}
+
+async function loadMine(){
+  const b=$('#lBtn'),m=$('#lMsg');if(b){b.disabled=true;m.className='msg';m.textContent='Checking…'}else panel.innerHTML='<h2>Loading your profile…</h2>';
+  try{const r=await Promise.all([run('lookup',session.email,session.code),run('getPublicInfo')]);data=r[0];info=r[1];replacing=false;pendingPhoto=null;store.set(session);unwrapped=false;editing=false;render()}
+  catch(err){data=null;store.set(null);mode='login';renderSide();renderLogin(errText(err))}}
+
+function renderMine(){const p=data.profile;
+  if(editing){panel.innerHTML=`<h2>Edit my profile</h2><form id="ef" novalidate>${profileFields(p)}
+      <div class="actions"><button class="pri" type="submit" id="eBtn">Save changes</button><button type="button" id="eCancel">Cancel</button><span class="msg" id="eMsg" role="status"></span></div></form>`;
+    $('#eCancel').onclick=()=>{editing=false;render()};
+    $('#ef').addEventListener('submit',async e=>{e.preventDefault();const m=$('#eMsg'),b=$('#eBtn'),v=readFields();if(!checkFields(m))return;b.disabled=true;m.className='msg';m.textContent='Saving…';
+      try{data.profile=await run('updateProfile',session.email,session.code,v);session.email=data.profile.email;store.set(session);editing=false;await refreshInfo();render()}
+      catch(err){m.className='msg err';m.textContent=errText(err);b.disabled=false}});return}
+  const mineCard=`<hr><h2 style="font-size:18px">My wish list</h2>
+    <label style="margin-top:10px">🎁 Things I'd love</label>${chips(p.likes)}
+    <label>🚫 Please no…</label>${chips(p.dislikes,'no')}
+    <div class="actions"><button id="edit">Edit my profile</button>${info.drawn||info.checking?'':'<button id="leave">Leave</button>'}<button id="out">Sign out</button></div>`;
+  let top;
+  if(!data.drawn)top=info.checking?`<h2>Almost there, ${esc(p.name)}! 🎅</h2><p>The names have been shuffled and the organiser is checking the matches. You'll get an email as soon as they're confirmed — or come back here.</p>`:`<h2>You're on the list, ${esc(p.name)}! 🎄</h2><p>Names haven't been drawn yet. Come back after the draw — you'll also get an email.</p>`;
+  else if(!data.match)top=`<h2>The names have been drawn</h2><p>You don't have a match in this draw. Please contact the organiser.</p>`;
+  else if(!unwrapped)top=`<h2>${esc(p.name)}, your present is here!</h2><p class="small" style="margin:4px 0 0">Make sure nobody's peeking at your screen 👀</p><button class="wrapped" id="unwrap"><span>Tap to unwrap your match</span></button>`;
+  else{const r=data.match;top=`<div class="reveal"><p style="margin:0;font-weight:700">You're buying a gift for…</p>
+      <div class="nm">${esc(r.name)}</div><div class="dep">${esc(r.dept)}</div><div class="small">${esc(r.email)}</div>
+      <div class="wl"><div><b>🎁 They'd love</b>${chips(r.likes)}</div><div><b>🚫 Please no…</b>${chips(r.dislikes,'no')}</div></div>
+      ${info.budget?`<p class="small">Budget: ${esc(info.budget)}</p>`:''}<button id="hide" style="margin-top:12px">Hide it again</button></div>`}
+  const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
+  // a gift delivered TO me (never says who)
+  const arrived=data.gift?`<div class="arrived"><h2>🎉 Your gift has arrived!</h2><p style="margin:2px 0 10px">Your Secret Santa delivered it ${esc(when(data.gift.at))}. Who could it be? 🤫</p>
+    ${data.gift.photo?`<img class="gphoto" src="${esc(data.gift.photo)}" alt="Your wrapped gift">`:''}${data.gift.note?`<div class="gnote"><b>✉️ A note from your Secret Santa</b>${esc(data.gift.note)}</div>`:''}</div>`:'';
+  // my delivery as Santa
+  let deliver='';
+  if(data.drawn&&data.match){const rf=esc(String(data.match.name).trim().split(/\s+/)[0]);
+    deliver=data.delivery&&!replacing?`<div class="deliver done"><h2>✅ Gift delivered</h2><p style="margin:2px 0 10px">You confirmed delivery ${esc(when(data.delivery.at))}. ${rf} has been told, without your name.</p>
+      ${data.delivery.photo?`<img class="gphoto small" src="${esc(data.delivery.photo)}" alt="Your delivery photo">`:''}${data.delivery.note?`<div class="gnote"><b>Your note</b>${esc(data.delivery.note)}</div>`:''}
+      <div class="actions"><button id="gRedo">Replace photo</button></div></div>`
+    :`<div class="deliver"><h2>📸 Delivered your gift?</h2>
+      <p style="margin:2px 0 12px">Once your gift is on the table, take a photo of it. ${rf} gets an email saying their Secret Santa has delivered, and your name stays secret. Make sure the photo doesn't give you away! 🤫</p>
+      <label class="pick-photo" for="gPhoto"><span id="gPickTxt">📷 Take or choose a photo</span><img id="gPrev" alt="" hidden></label>
+      <input type="file" id="gPhoto" accept="image/*" class="vh">
+      <label for="gNote">Add a short note <span class="small">(optional, anonymous)</span></label><textarea id="gNote" maxlength="200" style="min-height:64px" placeholder="Hope you love it! Merry Christmas 🎄">${esc(data.delivery?data.delivery.note:'')}</textarea>
+      <div class="actions"><button class="pri" id="gSend">📦 Confirm delivery</button>${replacing?'<button id="gCancel">Cancel</button>':''}<span class="msg" id="gMsg" role="status"></span></div></div>`}
+  panel.innerHTML=arrived+top+deliver+mineCard;
+  bindDeliver();
+  const u=$('#unwrap');if(u)u.onclick=()=>{unwrapped=true;render()};
+  const h=$('#hide');if(h)h.onclick=()=>{unwrapped=false;render()};
+  $('#edit').onclick=()=>{editing=true;render()};
+  $('#out').onclick=()=>{session=null;data=null;store.set(null);mode=info.drawn?'login':'choose';render()};
+  const l=$('#leave');if(l)l.onclick=async()=>{if(l.dataset.sure!=='1'){l.dataset.sure='1';l.textContent='Tap again to confirm';return}
+    l.disabled=true;try{await run('leave',session.email,session.code);session=null;data=null;store.set(null);mode='choose';await refreshInfo();render()}catch(err){l.textContent=errText(err)}}}
+
+function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.82))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('That file isn\'t a photo we can read — please try a JPG or PNG.'))};img.src=url})}
+function bindDeliver(){
+  const redo=$('#gRedo');if(redo)redo.onclick=()=>{replacing=true;pendingPhoto=null;render()};
+  const cancel=$('#gCancel');if(cancel)cancel.onclick=()=>{replacing=false;pendingPhoto=null;render()};
+  const inp=$('#gPhoto');if(!inp)return;const m=$('#gMsg');
+  if(pendingPhoto){$('#gPrev').src=pendingPhoto;$('#gPrev').hidden=false;$('#gPickTxt').textContent='📷 Change photo'}
+  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;m.className='msg';m.textContent='Preparing photo…';
+    try{pendingPhoto=await shrink(f);$('#gPrev').src=pendingPhoto;$('#gPrev').hidden=false;$('#gPickTxt').textContent='📷 Change photo';m.textContent=''}
+    catch(err){pendingPhoto=null;m.className='msg err';m.textContent=errText(err)}};
+  $('#gSend').onclick=async()=>{if(!pendingPhoto){m.className='msg err';m.textContent='Please add a photo of your gift first.';$('.pick-photo').focus();return}
+    const b=$('#gSend');b.disabled=true;m.className='msg';m.textContent='Sending… 📦';
+    try{const r=await run('confirmDelivery',session.email,session.code,pendingPhoto,$('#gNote').value);
+      data.delivery={at:r.at,note:r.note,photo:r.photo};pendingPhoto=null;replacing=false;render();
+      const msg=$('.deliver.done p');if(msg&&r.first)msg.insertAdjacentHTML('afterend','<p class="msg ok" style="margin:0 0 10px">'+(r.emailed?'🎉 Delivered! They\'ve just been emailed.':'🎉 Delivered! They\'ll see it on the page.')+'</p>')}
+    catch(err){m.className='msg err';m.textContent=errText(err);b.disabled=false}}}
+
+let pub={pair:null,photo:null,done:null};
+function renderPubDeliver(){
+  const back='<hr><button class="wide" id="dBack">‹ Back to See my match</button>';
+  if(pub.done){const d=pub.done;
+    panel.innerHTML=`<div class="deliver done"><h2>🎉 Gift delivered!</h2><p style="margin:2px 0 10px">${d.first?(d.emailed?`${esc(pub.pair.recipientFirst)} has just been emailed.`:`${esc(pub.pair.recipientFirst)} will see it on their page.`):'Your photo has been updated.'} Your name stays secret 🤫</p>
+      <img class="gphoto small" src="${esc(d.photo)}" alt="Your delivery photo">${d.note?`<div class="gnote"><b>Your note</b>${esc(d.note)}</div>`:''}</div>${back}`;
+  }else if(pub.pair){const p=pub.pair;
+    panel.innerHTML=`<div class="deliver"><h2>📸 Add a photo of your gift</h2>
+      <p style="margin:2px 0 12px">✅ Match confirmed, ${esc(p.giverFirst)}! Take a photo of your gift for <b>${esc(p.recipientFirst)}</b> on the table. ${esc(p.recipientFirst)} gets an email saying their Secret Santa has delivered, and your name stays secret. Make sure the photo doesn't give you away! 🤫
+      ${p.alreadyDelivered?'<br><span class="small">You already confirmed this delivery. A new photo replaces the old one (no second email).</span>':''}</p>
+      <label class="pick-photo" for="pPhoto"><span id="pPickTxt">📷 Take or choose a photo</span><img id="pPrev" alt="" hidden></label>
+      <input type="file" id="pPhoto" accept="image/*" class="vh">
+      <label for="pNote">Add a short note <span class="small">(optional, anonymous)</span></label><textarea id="pNote" maxlength="200" style="min-height:64px" placeholder="Hope you love it! Merry Christmas 🎄"></textarea>
+      <div class="actions"><button class="pri" id="pSend">📦 Confirm delivery</button><button id="pNames">Change names</button><span class="msg" id="pMsg" role="status"></span></div></div>${back}`;
+  }else{
+    const people=info.roster.slice().sort((a,b)=>a.name.localeCompare(b.name));
+    const opts=ph=>`<option value="">${ph}</option>`+people.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.dept)}</option>`).join('');
+    panel.innerHTML=`<h2>📦 Confirm your gift delivery</h2><p class="small" style="margin:4px 0 0">Pick your own name and the person you bought the gift for.</p>
+      <label for="dG">Your name <span class="req">✱</span></label><select id="dG">${opts('Choose your name…')}</select>
+      <label for="dR">Your gift is for <span class="req">✱</span></label><select id="dR">${opts('Choose who the gift is for…')}</select>
+      <div class="actions"><button class="pri" id="dCheck">Continue</button><span class="msg" id="dMsg" role="status"></span></div>${back}`;
+    $('#dCheck').onclick=async()=>{const g=$('#dG').value,r=$('#dR').value,m=$('#dMsg');
+      if(!g||!r){m.className='msg err';m.textContent='Please choose both names.';return}
+      if(g===r){m.className='msg err';m.textContent='Those are the same person. Pick your name and your giftee\'s name.';return}
+      const b=$('#dCheck');b.disabled=true;m.className='msg';m.textContent='Checking…';
+      try{const res=await run('checkPair',g,r);pub.pair=Object.assign({giverId:g,recipientId:r},res);render()}
+      catch(err){m.className='msg err';m.textContent=errText(err);b.disabled=false}};
+  }
+  const bk=$('#dBack');if(bk)bk.onclick=()=>{mode='login';pub={pair:null,photo:null,done:null};render()};
+  const nm=$('#pNames');if(nm)nm.onclick=()=>{pub={pair:null,photo:null,done:null};render()};
+  const inp=$('#pPhoto');if(!inp)return;const m=$('#pMsg');
+  if(pub.photo){$('#pPrev').src=pub.photo;$('#pPrev').hidden=false;$('#pPickTxt').textContent='📷 Change photo'}
+  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;m.className='msg';m.textContent='Preparing photo…';
+    try{pub.photo=await shrink(f);$('#pPrev').src=pub.photo;$('#pPrev').hidden=false;$('#pPickTxt').textContent='📷 Change photo';m.textContent=''}
+    catch(err){pub.photo=null;m.className='msg err';m.textContent=errText(err)}};
+  $('#pSend').onclick=async()=>{if(!pub.photo){m.className='msg err';m.textContent='Please add a photo of your gift first.';return}
+    const b=$('#pSend');b.disabled=true;m.className='msg';m.textContent='Sending… 📦';
+    try{pub.done=await run('deliverByName',pub.pair.giverId,pub.pair.recipientId,pub.photo,$('#pNote').value);render()}
+    catch(err){m.className='msg err';m.textContent=errText(err);b.disabled=false}}}
+
+async function refreshInfo(){try{info=await run('getPublicInfo')}catch(e){}}
+
+(async function start(){
+  try{info=await run('getPublicInfo')}
+  catch(e){panel.innerHTML=`<h2>Couldn't load</h2><p>${esc(errText(e))}</p><p><button class="pri" onclick="location.reload()">Try again</button></p>`;return}
+  if(info.drawn)mode='login';
+  if(session){renderSide();loadMine()}else render();
+})();
+})();
+</script>
+
+<script>
+(function(){
+  var sp=document.getElementById('splash'),t0=Date.now(),done=false;
+  if(sp&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(var k=0;k<26;k++){var i=document.createElement('i');i.style.left=(Math.random()*100)+'%';i.style.animationDuration=(3+Math.random()*4)+'s';i.style.animationDelay=(-Math.random()*6)+'s';var z=2+Math.random()*5;i.style.width=i.style.height=z+'px';sp.appendChild(i)}}
+  window.__ssReady=function(){if(done)return;done=true;setTimeout(function(){sp&&sp.classList.add('gone')},Math.max(0,700-(Date.now()-t0)))};
+  setTimeout(window.__ssReady,9000);
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  var box=document.getElementById('install'),btn=document.getElementById('installBtn'),txt=document.getElementById('installTxt'),later=false,deferred=null;
+  try{later=localStorage.getItem('ss_install_later')==='1'}catch(e){}
+  function show(){if(!standalone&&!later)box.hidden=false}
+  document.getElementById('installX').onclick=function(){box.hidden=true;try{localStorage.setItem('ss_install_later','1')}catch(e){}};
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.hidden=false;show()});
+  btn.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.finally(function(){deferred=null;box.hidden=true})};
+  window.addEventListener('appinstalled',function(){box.hidden=true});
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios&&!standalone){btn.hidden=true;txt.innerHTML='<b>Get the Secret Santa app</b>Tap <span aria-label="Share">Share ⬆︎</span>, then <b style="display:inline">Add to Home Screen</b>.';setTimeout(show,1500)}
+})();
+</script>
+</body></html>
