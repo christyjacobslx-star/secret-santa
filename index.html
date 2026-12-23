@@ -404,7 +404,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <div id="count"></div>
       <div class="hero-acts" id="heroActs" hidden>
         <button class="gbtn red" data-q="match"><span class="bow" aria-hidden="true"></span><span class="ico" aria-hidden="true">🎅</span><span class="tx"><b data-l="match">See my match</b><small data-s="match">Unwrap who you're surprising</small></span></button>
-        <button class="gbtn green" data-q="gift"><span class="bow" aria-hidden="true"></span><span class="ico" aria-hidden="true">📦</span><span class="tx"><b data-l="gift">Confirm gift delivery</b><small data-s="gift">Snap a photo, stay secret</small></span></button>
+        <button class="gbtn green" data-q="gift"><span class="bow" aria-hidden="true"></span><span class="ico" aria-hidden="true">📦</span><span class="tx"><b data-l="gift">Confirm gift delivery</b><small data-s="gift">One tap, stay secret</small></span></button>
       </div>
     </div>
     <div class="hero-art"><svg viewBox="0 0 640 350" aria-hidden="true">
@@ -580,8 +580,8 @@ function renderHow(){
       'Your match is here ✅','Matches have been sent! Check your email, or open <b>See my match</b> to unwrap who you\'re surprising.'],
     ['','#fde3e7','<svg viewBox="0 0 48 48"><path d="M10 16h28l-3 26H13z" fill="#e0213d"/><path d="M18 18v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#7a0a1d" stroke-width="3" stroke-linecap="round"/><rect x="20" y="24" width="8" height="8" rx="1.5" fill="#f2b632"/></svg>',
       'Buy &amp; bring your gift',`Pick something from their wish list${info.budget?` within <b>${esc(info.budget)}</b>`:''}, wrap it, label it with their name and leave it on the special landing table${drop?` by <b>${esc(drop)}</b>`:''}.`],
-    ['','#e3f1ff','<svg viewBox="0 0 48 48"><rect x="5" y="14" width="38" height="26" rx="5" fill="#1f5fd6"/><path d="M17 14l3-5h8l3 5" fill="#1f5fd6"/><circle cx="24" cy="27" r="8" fill="#fff"/><circle cx="24" cy="27" r="4.5" fill="#7aa7ff"/><circle cx="37" cy="19" r="2" fill="#ffd23f"/></svg>',
-      'Snap a photo &amp; leave a note','Take a photo of your gift on the table and add an anonymous message. Use <b>Confirm gift delivery</b>, and your giftee gets an email that their Santa delivered. 🤫'],
+    ['','#e3f1ff','<svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="7" fill="#1f5fd6"/><path d="M16 24l6 6 11-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="10" r="3" fill="#ffd23f"/></svg>',
+      'Confirm your delivery','Once your gift is on the table, tap <b>Confirm gift delivery</b> (add an anonymous note if you like). Your giftee gets an email that their Santa delivered. 🤫'],
     ['','#fff3d6','<svg viewBox="0 0 48 48"><path d="M24 5l12 18h-6l9 13H9l9-13h-6z" fill="#2f8a58"/><rect x="21" y="36" width="6" height="7" fill="#7a4a24"/><circle cx="20" cy="22" r="2.2" fill="#e0213d"/><circle cx="29" cy="29" r="2.2" fill="#f2b632"/><circle cx="24" cy="15" r="2" fill="#fff"/><path d="M24 1l1.5 3 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4z" fill="#ffd23f"/></svg>',
       'Unwrap together 🎉',`${ex?`Gifts are exchanged before <b>${esc(ex)}</b>. Open`:'Open'} yours and enjoy the fun part: guessing who your Secret Santa was!`]];
   $('#howH').textContent='What happens now 🎄';grid.className='how-grid four';
@@ -625,9 +625,9 @@ function renderSide(){
   document.querySelectorAll('[data-l=gift]').forEach(e=>e.textContent=sent?'My delivery ✅':'Confirm gift delivery');
   $('[data-d=match]').textContent=mine?'My match':'See my match';$('[data-d=gift]').textContent=sent?'My delivery ✅':'Deliver gift';
   $('[data-s=match]').textContent=mine?'Your giftee and their wish list':'Unwrap who you\'re surprising';
-  $('[data-s=gift]').textContent=sent?'Done! See your photo and note':'Snap a photo, stay secret';
+  $('[data-s=gift]').textContent=sent?'Done! Your giftee has been told':'One tap, stay secret';
   $('#evName').textContent=info.event||'Office Secret Santa';document.title=info.event||'Office Secret Santa';
-  $('#hello').textContent=data?`Hello ${data.profile.name}! ${info.drawn?'Your match is waiting for you below 🎁':''+(info.checking?'You\'re on the list — matches are coming soon!':'You\'re on the list — names haven\'t been drawn yet.')}`:info.drawn?'Matches are out! Buy your gift, place it on the table and confirm your delivery with a photo 🎁':info.checking?'Sign-ups are closed: Santa is checking the matches. They\'ll be out very soon! 🎅':'Sign up, tell your Secret Santa what you\'d love, and get ready for some festive surprises!';
+  $('#hello').textContent=data?`Hello ${data.profile.name}! ${info.drawn?'Your match is waiting for you below 🎁':''+(info.checking?'You\'re on the list — matches are coming soon!':'You\'re on the list — names haven\'t been drawn yet.')}`:info.drawn?'Matches are out! Buy your gift, place it on the table and confirm your delivery 🎁':info.checking?'Sign-ups are closed: Santa is checking the matches. They\'ll be out very soon! 🎅':'Sign up, tell your Secret Santa what you\'d love, and get ready for some festive surprises!';
   const f=[[IC.cal,'Gifts exchange before',fmtDate(info.exchangeDate)],[IC.gift,'Budget',info.budget],[IC.clock,'Sign up by',info.drawn?'':info.deadline],[IC.star,info.drawn?'Gifts on the table':'Status',info.drawn?`${info.roster.filter(r=>r.arrived).length} of ${info.roster.length} arrived`:info.checking?'Matches being checked':`${info.roster.length} joined so far`]].filter(x=>x[2]);
   $('#facts').innerHTML=f.map(([i,k,v])=>`<div class="pill">${i}<span><small>${esc(k)}</small>${esc(v)}</span></div>`).join('');
   const dl=daysTo(info.exchangeDate);
@@ -711,7 +711,7 @@ function renderLogin(msg){
   if(info.drawn&&!loginOpen&&!msg){
     panel.innerHTML=`<h2>Your Secret Santa 🎅</h2><p class="small" style="margin:4px 0 0">What would you like to do?</p>
       <div class="acc"><button type="button" class="acc-row red" id="openLogin" aria-expanded="false"><span class="acc-ic" aria-hidden="true">🎅</span><span class="acc-tx"><b>See my match</b><small>Sign in with your email and code</small></span><span class="acc-chev" aria-hidden="true">›</span></button>
-      <button type="button" class="acc-row green" id="toDeliver"><span class="acc-ic" aria-hidden="true">📦</span><span class="acc-tx"><b>Gift already on the table?</b><small>Confirm your delivery with a photo, no code needed</small></span><span class="acc-chev" aria-hidden="true">›</span></button></div>`;
+      <button type="button" class="acc-row green" id="toDeliver"><span class="acc-ic" aria-hidden="true">📦</span><span class="acc-tx"><b>Gift already on the table?</b><small>Confirm your delivery, no code needed</small></span><span class="acc-chev" aria-hidden="true">›</span></button></div>`;
     $('#openLogin').onclick=()=>{loginOpen=true;renderLogin();const e=$('#lEmail');if(e)e.focus()};
     $('#toDeliver').onclick=()=>{mode='deliver';pub={pair:null,photo:null,done:null};render()};return}
   panel.innerHTML=`${toggle('login')}${info.drawn?'<button type="button" class="acc-back" id="closeLogin">‹ Back</button>':''}<h2>See my match 🎅</h2><p class="small" style="margin:4px 0 0">Enter the email you joined with and your personal code. <b>You only do this once:</b> the app remembers you on this phone.</p>
@@ -755,14 +755,12 @@ function renderMine(){const p=data.profile;
   let deliver='';
   if(data.drawn&&data.match){const rf=esc(String(data.match.name).trim().split(/\s+/)[0]);
     deliver=data.delivery&&!replacing?`<div class="deliver done"><h2>✅ Gift delivered</h2><p style="margin:2px 0 10px">You confirmed delivery ${esc(when(data.delivery.at))}. ${rf} has been told, without your name.</p>
-      ${data.delivery.photo?`<img class="gphoto small" src="${esc(data.delivery.photo)}" alt="Your delivery photo">`:''}${data.delivery.note?`<div class="gnote"><b>Your note</b>${esc(data.delivery.note)}</div>`:''}
-      <div class="actions"><button id="gRedo">Replace photo</button></div></div>`
-    :`<div class="deliver"><h2>📸 Delivered your gift?</h2>
-      <p style="margin:2px 0 12px">Once your gift is on the table, take a photo of it. ${rf} gets an email saying their Secret Santa has delivered, and your name stays secret. Make sure the photo doesn't give you away! 🤫</p>
-      <label class="pick-photo" for="gPhoto"><span id="gPickTxt">📷 Take or choose a photo</span><img id="gPrev" alt="" hidden></label>
-      <input type="file" id="gPhoto" accept="image/*" class="vh">
+      ${data.delivery.note?`<div class="gnote"><b>Your note</b>${esc(data.delivery.note)}</div>`:''}
+      <div class="actions"><button id="gRedo">${data.delivery.note?'✏️ Edit note':'✏️ Add a note'}</button></div></div>`
+    :`<div class="deliver"><h2>📦 Gift on the table?</h2>
+      <p style="margin:2px 0 12px">${replacing?'Change your anonymous note below.':`Once your gift is on the table, just tap <b>Confirm delivery</b>. ${rf} gets an email saying their Secret Santa has delivered, and your name stays secret. 🤫`}</p>
       <label for="gNote">Add a short note <span class="small">(optional, anonymous)</span></label><textarea id="gNote" maxlength="200" style="min-height:64px" placeholder="Hope you love it! Merry Christmas 🎄">${esc(data.delivery?data.delivery.note:'')}</textarea>
-      <div class="actions"><button class="pri" id="gSend">📦 Confirm delivery</button>${replacing?'<button id="gCancel">Cancel</button>':''}<span class="msg" id="gMsg" role="status"></span></div></div>`}
+      <div class="actions"><button class="pri" id="gSend">${replacing?'Save note':'📦 Confirm delivery'}</button>${replacing?'<button id="gCancel">Cancel</button>':''}<span class="msg" id="gMsg" role="status"></span></div></div>`}
   panel.innerHTML=arrived+top+deliver+mineCard;
   bindDeliver();
   const u=$('#unwrap');if(u)u.onclick=()=>{unwrapped=true;render()};
@@ -779,14 +777,10 @@ function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectU
 function bindDeliver(){
   const redo=$('#gRedo');if(redo)redo.onclick=()=>{replacing=true;pendingPhoto=null;render()};
   const cancel=$('#gCancel');if(cancel)cancel.onclick=()=>{replacing=false;pendingPhoto=null;render()};
-  const inp=$('#gPhoto');if(!inp)return;const m=$('#gMsg');
-  if(pendingPhoto){$('#gPrev').src=pendingPhoto;$('#gPrev').hidden=false;$('#gPickTxt').textContent='📷 Change photo'}
-  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;m.className='msg';m.textContent='Preparing photo…';
-    try{pendingPhoto=await shrink(f);$('#gPrev').src=pendingPhoto;$('#gPrev').hidden=false;$('#gPickTxt').textContent='📷 Change photo';m.textContent=''}
-    catch(err){pendingPhoto=null;m.className='msg err';m.textContent=errText(err)}};
-  $('#gSend').onclick=async()=>{if(!pendingPhoto){m.className='msg err';m.textContent='Please add a photo of your gift first.';$('.pick-photo').focus();return}
+  const gs=$('#gSend');if(!gs)return;const m=$('#gMsg');
+  gs.onclick=async()=>{
     const b=$('#gSend');b.disabled=true;m.className='msg';m.textContent='Sending… 📦';
-    try{const r=await run('confirmDelivery',session.email,session.code,pendingPhoto,$('#gNote').value);
+    try{const r=await run('confirmDelivery',session.email,session.code,'',$('#gNote').value);
       data.delivery={at:r.at,note:r.note,photo:r.photo};pendingPhoto=null;replacing=false;render();
       const msg=$('.deliver.done p');if(msg&&r.first)msg.insertAdjacentHTML('afterend','<p class="msg ok" style="margin:0 0 10px">'+(r.emailed?'🎉 Delivered! They\'ve just been emailed.':'🎉 Delivered! They\'ll see it on the page.')+'</p>')}
     catch(err){m.className='msg err';m.textContent=errText(err);b.disabled=false}}}
@@ -795,14 +789,12 @@ let pub={pair:null,photo:null,done:null};
 function renderPubDeliver(){
   const back='<hr><button class="wide" id="dBack">‹ Back to See my match</button>';
   if(pub.done){const d=pub.done;
-    panel.innerHTML=`<div class="deliver done"><h2>🎉 Gift delivered!</h2><p style="margin:2px 0 10px">${d.first?(d.emailed?`${esc(pub.pair.recipientFirst)} has just been emailed.`:`${esc(pub.pair.recipientFirst)} will see it on their page.`):'Your photo has been updated.'} Your name stays secret 🤫</p>
-      <img class="gphoto small" src="${esc(d.photo)}" alt="Your delivery photo">${d.note?`<div class="gnote"><b>Your note</b>${esc(d.note)}</div>`:''}</div>${back}`;
+    panel.innerHTML=`<div class="deliver done"><h2>🎉 Gift delivered!</h2><p style="margin:2px 0 10px">${d.first?(d.emailed?`${esc(pub.pair.recipientFirst)} has just been emailed.`:`${esc(pub.pair.recipientFirst)} will see it on their page.`):'Your note has been saved.'} Your name stays secret 🤫</p>
+      ${d.note?`<div class="gnote"><b>Your note</b>${esc(d.note)}</div>`:''}</div>${back}`;
   }else if(pub.pair){const p=pub.pair;
-    panel.innerHTML=`<div class="deliver"><h2>📸 Add a photo of your gift</h2>
-      <p style="margin:2px 0 12px">✅ Match confirmed, ${esc(p.giverFirst)}! Take a photo of your gift for <b>${esc(p.recipientFirst)}</b> on the table. ${esc(p.recipientFirst)} gets an email saying their Secret Santa has delivered, and your name stays secret. Make sure the photo doesn't give you away! 🤫
-      ${p.alreadyDelivered?'<br><span class="small">You already confirmed this delivery. A new photo replaces the old one (no second email).</span>':''}</p>
-      <label class="pick-photo" for="pPhoto"><span id="pPickTxt">📷 Take or choose a photo</span><img id="pPrev" alt="" hidden></label>
-      <input type="file" id="pPhoto" accept="image/*" class="vh">
+    panel.innerHTML=`<div class="deliver"><h2>📦 Confirm your delivery</h2>
+      <p style="margin:2px 0 12px">✅ Match confirmed, ${esc(p.giverFirst)}! Is your gift for <b>${esc(p.recipientFirst)}</b> on the table? Tap <b>Confirm delivery</b>. ${esc(p.recipientFirst)} gets an email saying their Secret Santa has delivered, and your name stays secret. 🤫
+      ${p.alreadyDelivered?'<br><span class="small">You already confirmed this delivery. You can still change your note (no second email).</span>':''}</p>
       <label for="pNote">Add a short note <span class="small">(optional, anonymous)</span></label><textarea id="pNote" maxlength="200" style="min-height:64px" placeholder="Hope you love it! Merry Christmas 🎄"></textarea>
       <div class="actions"><button class="pri" id="pSend">📦 Confirm delivery</button><button id="pNames">Change names</button><span class="msg" id="pMsg" role="status"></span></div></div>${back}`;
   }else{
@@ -821,14 +813,10 @@ function renderPubDeliver(){
   }
   const bk=$('#dBack');if(bk)bk.onclick=()=>{mode='login';pub={pair:null,photo:null,done:null};render()};
   const nm=$('#pNames');if(nm)nm.onclick=()=>{pub={pair:null,photo:null,done:null};render()};
-  const inp=$('#pPhoto');if(!inp)return;const m=$('#pMsg');
-  if(pub.photo){$('#pPrev').src=pub.photo;$('#pPrev').hidden=false;$('#pPickTxt').textContent='📷 Change photo'}
-  inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;m.className='msg';m.textContent='Preparing photo…';
-    try{pub.photo=await shrink(f);$('#pPrev').src=pub.photo;$('#pPrev').hidden=false;$('#pPickTxt').textContent='📷 Change photo';m.textContent=''}
-    catch(err){pub.photo=null;m.className='msg err';m.textContent=errText(err)}};
-  $('#pSend').onclick=async()=>{if(!pub.photo){m.className='msg err';m.textContent='Please add a photo of your gift first.';return}
+  const ps=$('#pSend');if(!ps)return;const m=$('#pMsg');
+  ps.onclick=async()=>{
     const b=$('#pSend');b.disabled=true;m.className='msg';m.textContent='Sending… 📦';
-    try{pub.done=await run('deliverByName',pub.pair.giverId,pub.pair.recipientId,pub.photo,$('#pNote').value);render()}
+    try{pub.done=await run('deliverByName',pub.pair.giverId,pub.pair.recipientId,'',$('#pNote').value);render()}
     catch(err){m.className='msg err';m.textContent=errText(err);b.disabled=false}}}
 
 async function refreshInfo(){try{info=await run('getPublicInfo')}catch(e){}}
